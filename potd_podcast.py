@@ -325,7 +325,7 @@ def abstract_script(meta: dict) -> str:
 # ------------------------------------------------------------------- 4. speech
 
 PIPER_VOICE = os.environ.get("POTD_PIPER_VOICE", "en_US-ryan-high")
-TTS_ENGINE = os.environ.get("POTD_TTS", "auto")  # auto | edge | piper
+TTS_ENGINE = os.environ.get("POTD_TTS", "piper")  # piper | edge | auto (edge, then piper)
 
 
 def _chunks(text: str, size: int = 3000) -> list[str]:
@@ -350,10 +350,10 @@ def _edge_parts(text: str, td: Path, voice: str) -> list[Path]:
 
     async def synth(i: int, chunk: str) -> None:
         path = td / f"part{i:04d}.mp3"
-        for attempt in range(4):
+        for attempt in range(3):
             try:
                 com = edge_tts.Communicate(chunk, voice, proxy=os.environ.get("HTTPS_PROXY") or None)
-                await asyncio.wait_for(com.save(str(path)), timeout=240)
+                await asyncio.wait_for(com.save(str(path)), timeout=120)
                 if path.stat().st_size > 0:
                     return
             except Exception as e:
@@ -585,7 +585,8 @@ def run(args) -> None:
             todo.append((abstract_only.pop(0)["doi"], p))
         # Newest unseen papers (at most 3, so a missed day is caught up).
         new = [d for d in latest_potd_dois() if d not in done]
-        todo += [(d, None) for d in reversed(new[:3])]
+        catch_up = 3 if state["episodes"] else 1  # first run: just today's paper
+        todo += [(d, None) for d in reversed(new[:catch_up])]
 
     if not todo:
         print("Nothing new today.")
@@ -597,6 +598,7 @@ def run(args) -> None:
             if args.doi:
                 raise
         save_state(state)
+        publish_feed(state, pub, workdir)  # each finished episode goes out right away
 
     # Prune old episodes.
     eps = sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]))
@@ -606,11 +608,15 @@ def run(args) -> None:
         state["episodes"].remove(old)
     save_state(state)
 
+    publish_feed(state, pub, workdir)
+    print(f"Feed: {pub.url('feed.xml')}")
+
+
+def publish_feed(state: dict, pub: Publisher, workdir: Path) -> None:
     feed = workdir / "feed.xml"
     feed.parent.mkdir(parents=True, exist_ok=True)
     feed.write_text(build_feed(state, pub))
     pub.put("feed.xml", feed, "application/rss+xml")
-    print(f"Feed: {pub.url('feed.xml')}")
 
 
 def main() -> None:

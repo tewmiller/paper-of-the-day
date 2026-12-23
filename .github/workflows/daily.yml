@@ -34,7 +34,8 @@ jobs:
       POTD_CONTACT_EMAIL: ${{ secrets.POTD_CONTACT_EMAIL }}
       POTD_MODEL: ${{ vars.POTD_MODEL || 'claude-opus-5-5' }}
       POTD_VOICE: ${{ vars.POTD_VOICE || 'en-US-AndrewMultilingualNeural' }}
-      POTD_TTS: ${{ vars.POTD_TTS || 'auto' }}
+      POTD_TTS: ${{ vars.POTD_TTS || 'piper' }}
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -96,4 +97,5 @@ jobs:
           git config user.email "potd-bot@users.noreply.github.com"
           git add -A state inbox
           git diff --cached --quiet || git commit -m "Episode state $(date -u +%F)"
+          git pull --rebase -q || true
           git push

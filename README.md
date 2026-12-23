@@ -18,11 +18,11 @@ Overcast.
    (PubMed Central) when there is one, otherwise from the PDF. With an optional
    `ANTHROPIC_API_KEY` secret, Claude cleans up the PDF text instead (useful for
    messy PDFs; about $0.30 a paper). Without it, everything is free.
-5. A voice reads it. First choice is Microsoft Edge's free online neural voice
-   (`en-US-AndrewMultilingualNeural`, the most natural). If that service
-   throttles or fails, the run switches to Piper (`en_US-ryan-high`), a free
-   voice that runs on the GitHub machine itself, so an episode always arrives.
-   Set the repository variable `POTD_TTS` to `piper` or `edge` to force one.
+5. Piper (`en_US-ryan-high`), a free neural voice that runs on the GitHub
+   machine itself, reads it (about 20 minutes of work per paper). Microsoft
+   Edge's free online voice sounds more natural but blocks GitHub's servers
+   much of the time; set the repository variable `POTD_TTS` to `auto` to try
+   it first and fall back to Piper.
    The MP3 is 48 kbps mono, about 20 MB per hour.
 6. The MP3 and `feed.xml` are uploaded. The last 60 episodes are kept.
 
