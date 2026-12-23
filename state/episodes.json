@@ -1,1 +1,20 @@
-{"episodes": []}
+{
+  "episodes": [
+    {
+      "doi": "10.1002/ueg2.70308",
+      "title": "Acute Cholangitis: Optimal Antibiotic and Non\u2010Antibiotic Management in 2026",
+      "authors": "Jean Grimaldi, Tacien Petithomme, Mathieu Pioche",
+      "journal": "United European Gastroenterology Journal",
+      "year": "2026",
+      "episode_title": "Acute Cholangitis: Optimal Antibiotic and Non\u2010Antibiotic Management in 2026",
+      "guid": "10.1002/ueg2.70308#full",
+      "file": "episodes/2026-12-23-10-1002-ueg2-70308.mp3",
+      "bytes": 9131996,
+      "seconds": 1521.897875,
+      "published": "Wed, 23 Dec 2026 22:49:17 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13894031.1/PMC13894031.1.xml",
+      "full_text": true,
+      "note": ""
+    }
+  ]
+}
