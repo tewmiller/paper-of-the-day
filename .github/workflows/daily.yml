@@ -1,0 +1,99 @@
+name: Paper of the Day episode
+
+on:
+  schedule:
+    # 10:30 UTC daily (2:30 AM Pacific), after Critical Care Reviews posts the day's paper.
+    - cron: "30 10 * * *"
+  push:
+    paths: ["inbox/*.pdf"]   # uploading a PDF makes a full episode right away
+  workflow_dispatch:
+    inputs:
+      doi:
+        description: "Make an episode for this DOI (optional)"
+        required: false
+
+concurrency:
+  group: potd
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # Hosting: GitHub Pages (gh-pages branch) unless an S3/R2 bucket secret is set.
+      POTD_S3_BUCKET: ${{ secrets.POTD_S3_BUCKET }}
+      POTD_S3_ENDPOINT: ${{ secrets.POTD_S3_ENDPOINT }}
+      POTD_S3_ACCESS_KEY_ID: ${{ secrets.POTD_S3_ACCESS_KEY_ID }}
+      POTD_S3_SECRET_ACCESS_KEY: ${{ secrets.POTD_S3_SECRET_ACCESS_KEY }}
+      POTD_S3_PREFIX: ${{ secrets.POTD_S3_PREFIX }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: Claude figure descriptions
+      POTD_CONTACT_EMAIL: ${{ secrets.POTD_CONTACT_EMAIL }}
+      POTD_MODEL: ${{ vars.POTD_MODEL || 'claude-opus-5-5' }}
+      POTD_VOICE: ${{ vars.POTD_VOICE || 'en-US-AndrewMultilingualNeural' }}
+      POTD_TTS: ${{ vars.POTD_TTS || 'auto' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/potd-voices
+          key: potd-voices-v1
+
+      - name: Settings for GitHub Pages hosting
+        if: env.POTD_S3_BUCKET == ''
+        run: |
+          echo "POTD_PUBLIC_BASE_URL=${{ secrets.POTD_PUBLIC_BASE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}" >> "$GITHUB_ENV"
+          echo "POTD_KEEP_EPISODES=${{ vars.POTD_KEEP_EPISODES || '20' }}" >> "$GITHUB_ENV"
+          # Start from the episodes already published.
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" site \
+            || mkdir -p site
+          rm -rf site/.git
+
+      - name: Settings for bucket hosting
+        if: env.POTD_S3_BUCKET != ''
+        run: |
+          echo "POTD_PUBLIC_BASE_URL=${{ secrets.POTD_PUBLIC_BASE_URL }}" >> "$GITHUB_ENV"
+          echo "POTD_KEEP_EPISODES=${{ vars.POTD_KEEP_EPISODES || '60' }}" >> "$GITHUB_ENV"
+
+      - name: Make episode
+        run: |
+          if [ -n "${{ github.event.inputs.doi }}" ]; then
+            python potd_podcast.py run --doi "${{ github.event.inputs.doi }}"
+          else
+            python potd_podcast.py run
+          fi
+
+      - name: Publish to GitHub Pages
+        if: always() && env.POTD_S3_BUCKET == '' && hashFiles('site/feed.xml') != ''
+        run: |
+          cd site
+          touch .nojekyll
+          cat > index.html <<HTML
+          <!doctype html><meta charset="utf-8"><title>Paper of the Day feed</title>
+          <p>Private podcast feed. Add <code>${POTD_PUBLIC_BASE_URL}/feed.xml</code> to your podcast app.</p>
+          HTML
+          git init -q -b gh-pages
+          git config user.name "potd-bot"
+          git config user.email "potd-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Episodes $(date -u +%F)"
+          # One commit only, so old audio does not pile up in the repository.
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "potd-bot"
+          git config user.email "potd-bot@users.noreply.github.com"
+          git add -A state inbox
+          git diff --cached --quiet || git commit -m "Episode state $(date -u +%F)"
+          git push

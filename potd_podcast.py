@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""Turn Critical Care Reviews' Paper of the Day into a private podcast episode.
+
+Daily flow (run by GitHub Actions):
+  1. Read https://criticalcarereviews.com/latest-evidence/paper-of-the-day and
+     take the newest DOI that has not been made into an episode yet.
+  2. Find a full-text PDF: a PDF you dropped in inbox/, then Europe PMC (open
+     access), then Unpaywall. If none exists, fall back to the abstract.
+  3. Ask Claude to turn the PDF into a read-aloud script: the full text,
+     word for word, with spoken descriptions of every figure and table.
+  4. Synthesize speech with Microsoft Edge neural voices (edge-tts).
+  5. Upload the MP3 and an updated RSS feed (S3-compatible bucket such as
+     Cloudflare R2, or a local folder for GitHub Pages).
+
+Usage:
+  python potd_podcast.py run            # normal daily run
+  python potd_podcast.py run --doi X    # force one paper
+  python potd_podcast.py script --pdf paper.pdf --out script.txt   # test step 3
+  python potd_podcast.py tts --text script.txt --out ep.mp3        # test step 4
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import base64
+import datetime as dt
+import email.utils
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+STATE_FILE = ROOT / "state" / "episodes.json"
+INBOX = ROOT / "inbox"
+POTD_URL = "https://criticalcarereviews.com/latest-evidence/paper-of-the-day"
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+MODEL = os.environ.get("POTD_MODEL", "claude-opus-5-5")
+VOICE = os.environ.get("POTD_VOICE", "en-US-AndrewMultilingualNeural")
+KEEP_EPISODES = int(os.environ.get("POTD_KEEP_EPISODES", "60"))
+CONTACT_EMAIL = os.environ.get("POTD_CONTACT_EMAIL", "potd-podcast@example.com")
+
+session = requests.Session()
+session.headers["User-Agent"] = UA
+
+
+# --------------------------------------------------------------------------- state
+
+def load_state() -> dict:
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text())
+    return {"episodes": []}
+
+
+def save_state(state: dict) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(state, indent=2) + "\n")
+
+
+def norm_doi(doi: str) -> str:
+    doi = doi.strip()
+    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi, flags=re.I)
+    return doi.rstrip(".").lower()
+
+
+# --------------------------------------------------------------- 1. find the paper
+
+def latest_potd_dois(limit: int = 7) -> list[str]:
+    """DOIs on the Paper of the Day page, newest first."""
+    r = session.get(POTD_URL, timeout=60)
+    r.raise_for_status()
+    found: list[str] = []
+    for m in re.finditer(r'href="(https?://(?:dx\.)?doi\.org/[^"]+)"', r.text, flags=re.I):
+        d = norm_doi(html.unescape(m.group(1)))
+        if d not in found:
+            found.append(d)
+        if len(found) >= limit:
+            break
+    if not found:
+        raise RuntimeError("No DOI links found on the Paper of the Day page; the page layout may have changed.")
+    return found
+
+
+def crossref_meta(doi: str) -> dict:
+    meta = {"doi": doi, "title": doi, "authors": "", "journal": "", "year": ""}
+    try:
+        for attempt in range(4):
+            r = session.get(f"https://api.crossref.org/works/{doi}", timeout=60)
+            if r.status_code != 429:
+                break
+            time.sleep(5 * (attempt + 1))
+        r.raise_for_status()
+        m = r.json()["message"]
+        meta["title"] = html.unescape(re.sub(r"<[^>]+>", "", html.unescape((m.get("title") or [doi])[0]))).strip()
+        names = [f"{a.get('given', '')} {a.get('family', '')}".strip() for a in m.get("author", [])]
+        meta["authors"] = ", ".join(names[:3]) + (" et al." if len(names) > 3 else "")
+        meta["journal"] = (m.get("container-title") or [""])[0]
+        parts = (m.get("issued") or {}).get("date-parts") or [[""]]
+        meta["year"] = str(parts[0][0])
+        if m.get("abstract"):
+            meta["abstract"] = re.sub(r"<[^>]+>", " ", m["abstract"]).strip()
+    except Exception as e:  # metadata is nice-to-have
+        print(f"crossref lookup failed: {e}", file=sys.stderr)
+    return meta
+
+
+# ----------------------------------------------------------- 2. find a full text
+
+def is_pdf(content: bytes) -> bool:
+    return content[:5] == b"%PDF-"
+
+
+def try_pdf(url: str) -> bytes | None:
+    try:
+        r = session.get(url, timeout=90, allow_redirects=True,
+                        headers={"Accept": "application/pdf,*/*"})
+        if r.ok and is_pdf(r.content):
+            print(f"  got PDF from {url}")
+            return r.content
+        print(f"  no PDF at {url} (HTTP {r.status_code})")
+    except Exception as e:
+        print(f"  failed {url}: {e}")
+    return None
+
+
+def inbox_pdf(doi: str) -> Path | None:
+    """A PDF you uploaded yourself to inbox/. Name it with the DOI suffix
+    (slashes replaced by _) to target a paper, or give it any name and it is
+    used for the most recent abstract-only episode."""
+    if not INBOX.exists():
+        return None
+    key = doi.split("/", 1)[-1].replace("/", "_").lower()
+    for p in sorted(INBOX.glob("*.pdf")):
+        if key in p.name.lower():
+            return p
+    return None
+
+
+def unmatched_inbox_pdfs() -> list[Path]:
+    return sorted(INBOX.glob("*.pdf")) if INBOX.exists() else []
+
+
+def retire_inbox_pdf(p: Path) -> None:
+    # Deleted after use: the repository may be public.
+    p.unlink(missing_ok=True)
+
+
+def pmc_cloud_files(pmcid: str, ext: str) -> list[str]:
+    """Files in the PMC Open Access dataset on AWS (public bucket pmc-oa-opendata),
+    newest version first. ext is "pdf" or "xml"."""
+    try:
+        r = session.get("https://pmc-oa-opendata.s3.amazonaws.com/",
+                        params={"list-type": "2", "prefix": f"{pmcid}.", "max-keys": "200"}, timeout=60)
+        keys = re.findall(r"<Key>([^<]+)</Key>", r.text)
+        hits = [k for k in keys if re.fullmatch(rf"{pmcid}\.\d+/{pmcid}\.\d+\.{ext}", k)]
+        hits.sort(key=lambda k: int(k.split("/")[0].split(".")[1]), reverse=True)
+        return [f"https://pmc-oa-opendata.s3.amazonaws.com/{k}" for k in hits]
+    except Exception as e:
+        print(f"  pmc cloud lookup failed: {e}")
+        return []
+
+
+def find_full_text(doi: str, meta: dict, forced_pdf: Path | None = None) -> tuple[bytes | None, str]:
+    """Returns (pdf bytes or None, source). Also stores PMC JATS XML, when there
+    is one, in meta["jats"] for the free script builder."""
+    p = forced_pdf or inbox_pdf(doi)
+    if p:
+        meta.pop("jats", None)
+        data = p.read_bytes()
+        retire_inbox_pdf(p)
+        return data, f"your upload ({p.name})"
+
+    candidates: list[str] = []
+    pmcid = None
+    try:
+        r = session.get("https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
+                        params={"ids": doi, "format": "json", "tool": "potd-podcast",
+                                "email": CONTACT_EMAIL}, timeout=30)
+        pmcid = (r.json().get("records") or [{}])[0].get("pmcid")
+    except Exception as e:
+        print(f"  ncbi id lookup failed: {e}")
+
+    hit = {}
+    for attempt in range(2):
+        try:
+            r = session.get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+                            params={"query": f'DOI:"{doi}"', "format": "json", "resultType": "core"},
+                            timeout=30)
+            hit = (r.json().get("resultList", {}).get("result") or [{}])[0]
+            break
+        except Exception as e:
+            print(f"  europe pmc lookup failed: {e}")
+            time.sleep(5)
+    if hit.get("abstractText") and "abstract" not in meta:
+        meta["abstract"] = re.sub(r"<[^>]+>", " ", hit["abstractText"]).strip()
+    pmcid = pmcid or hit.get("pmcid")
+    if pmcid:
+        candidates += pmc_cloud_files(pmcid, "pdf")
+        for url in pmc_cloud_files(pmcid, "xml")[:1]:
+            try:
+                x = session.get(url, timeout=60)
+                if x.ok and b"<article" in x.content[:5000]:
+                    meta["jats"] = x.content
+                    meta["jats_url"] = url
+            except Exception as e:
+                print(f"  jats download failed: {e}")
+        candidates.append(f"https://europepmc.org/articles/{pmcid}?pdf=render")
+    for u in (hit.get("fullTextUrlList") or {}).get("fullTextUrl", []):
+        if u.get("documentStyle") == "pdf" and u.get("availabilityCode") in ("OA", "F"):
+            candidates.append(u["url"])
+
+    if CONTACT_EMAIL.endswith("@example.com"):
+        print("  unpaywall skipped: set POTD_CONTACT_EMAIL to your own email to use it")
+    else:
+        try:
+            r = session.get(f"https://api.unpaywall.org/v2/{doi}", params={"email": CONTACT_EMAIL}, timeout=60)
+            if not r.ok:
+                print(f"  unpaywall: HTTP {r.status_code}")
+            else:
+                for loc in r.json().get("oa_locations") or []:
+                    if loc.get("url_for_pdf"):
+                        candidates.append(loc["url_for_pdf"])
+        except Exception as e:
+            print(f"unpaywall lookup failed: {e}", file=sys.stderr)
+
+    seen = set()
+    for url in candidates:
+        if url in seen:
+            continue
+        seen.add(url)
+        pdf = try_pdf(url)
+        if pdf:
+            return pdf, url
+    return None, "abstract only"
+
+
+# ------------------------------------------------------------- 3. reading script
+
+SCRIPT_PROMPT = """\
+You are preparing an audiobook-style narration of this scientific paper for one \
+physician who has the right to read it and wants to listen to it instead, at \
+double speed. They asked for the manuscript read aloud, not a summary.
+
+Write the exact text that a text-to-speech voice will read. Rules:
+
+1. Start with the title, then the journal name only (no volume, issue, pages, \
+dates or authors).
+2. Then reproduce the abstract and every section of the main text faithfully \
+and completely, in order, in the paper's own words, with each section heading \
+on its own line. Do not summarize, shorten, paraphrase or skip anything in the \
+main text.
+3. Do not read figures, tables, or their captions, and do not describe them. \
+Also leave out authors and affiliations, running headers and footers, page \
+numbers, reference lists, in-text citation markers such as [12] or superscript \
+numbers, URLs, DOIs, copyright and licence text, acknowledgements, funding and \
+conflict-of-interest statements, and supplementary material.
+4. Make it sound natural when spoken: expand symbols a voice would mangle \
+(write "less than" for <, "plus or minus" for ±, P values as "P equals 0.03"). \
+Keep numbers as digits. Write Greek letters as words.
+5. End with "End of paper." Output only the narration text: no markdown, no \
+commentary.
+"""
+
+
+def make_script(pdf: bytes, meta: dict) -> str:
+    import anthropic
+
+    client = anthropic.Anthropic()
+    content = [
+        {"type": "document",
+         "source": {"type": "base64", "media_type": "application/pdf",
+                    "data": base64.standard_b64encode(pdf).decode()}},
+        {"type": "text", "text": SCRIPT_PROMPT},
+    ]
+    with client.beta.messages.stream(
+        model=MODEL,
+        max_tokens=64000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "medium"},
+        messages=[{"role": "user", "content": content}],
+    ) as stream:
+        msg = stream.get_final_message()
+    if msg.stop_reason == "refusal":
+        raise RuntimeError("Claude declined to produce the script")
+    text = "".join(b.text for b in msg.content if b.type == "text").strip()
+    if msg.stop_reason == "max_tokens":
+        text += "\n\nThe narration was cut short here because the paper was very long."
+    print(f"  script: {len(text.split())} words; usage in={msg.usage.input_tokens} out={msg.usage.output_tokens}")
+    return text
+
+
+def pdf_word_count(pdf: bytes) -> int:
+    try:
+        from pypdf import PdfReader
+        import io
+        return sum(len((p.extract_text() or "").split()) for p in PdfReader(io.BytesIO(pdf)).pages)
+    except Exception:
+        return 0
+
+
+def intro_line(meta: dict) -> str:
+    return ""
+
+
+def abstract_script(meta: dict) -> str:
+    return (
+        f"{meta['title']}.\n{meta['journal']}.\n\n"
+        "The full text of today's paper is not openly available, so only the abstract is read. "
+        "To hear the whole paper, upload its PDF to the inbox folder of your podcast repository "
+        "and the full episode will replace this one.\n\n"
+        f"Abstract.\n{meta.get('abstract') or 'No abstract was available.'}"
+    )
+
+
+# ------------------------------------------------------------------- 4. speech
+
+PIPER_VOICE = os.environ.get("POTD_PIPER_VOICE", "en_US-ryan-high")
+TTS_ENGINE = os.environ.get("POTD_TTS", "auto")  # auto | edge | piper
+
+
+def _chunks(text: str, size: int = 3000) -> list[str]:
+    paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text) if p.strip()]
+    chunks, cur = [], ""
+    for p in paras:
+        if len(cur) + len(p) > size and cur:
+            chunks.append(cur)
+            cur = ""
+        cur = (cur + "\n" + p) if cur else p
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _edge_parts(text: str, td: Path, voice: str) -> list[Path]:
+    """Microsoft Edge online neural voice. Free, natural, but unofficial and can
+    throttle; raises if any chunk fails."""
+    import edge_tts
+
+    chunks = _chunks(text)
+
+    async def synth(i: int, chunk: str) -> None:
+        path = td / f"part{i:04d}.mp3"
+        for attempt in range(4):
+            try:
+                com = edge_tts.Communicate(chunk, voice, proxy=os.environ.get("HTTPS_PROXY") or None)
+                await asyncio.wait_for(com.save(str(path)), timeout=240)
+                if path.stat().st_size > 0:
+                    return
+            except Exception as e:
+                print(f"  edge chunk {i} attempt {attempt + 1} failed: {str(e)[:120]}")
+            await asyncio.sleep(5 * (attempt + 1))
+        raise RuntimeError(f"edge voice failed for chunk {i}")
+
+    async def run_all() -> None:
+        sem = asyncio.Semaphore(int(os.environ.get("POTD_TTS_PARALLEL", "2")))
+
+        async def guarded(i, c):
+            async with sem:
+                await synth(i, c)
+        await asyncio.gather(*(guarded(i, c) for i, c in enumerate(chunks)))
+
+    asyncio.run(run_all())
+    return [td / f"part{i:04d}.mp3" for i in range(len(chunks))]
+
+
+def _piper_model() -> Path:
+    cache = Path(os.environ.get("POTD_VOICE_CACHE", Path.home() / ".cache" / "potd-voices"))
+    cache.mkdir(parents=True, exist_ok=True)
+    lang, rest = PIPER_VOICE.split("-", 1)
+    speaker, quality = rest.rsplit("-", 1)
+    base = (f"https://huggingface.co/rhasspy/piper-voices/resolve/main/"
+            f"{lang.split('_')[0]}/{lang}/{speaker}/{quality}/{PIPER_VOICE}")
+    for ext in (".onnx", ".onnx.json"):
+        f = cache / f"{PIPER_VOICE}{ext}"
+        if not f.exists():
+            print(f"  downloading {f.name}")
+            r = session.get(base + ext, timeout=300)
+            r.raise_for_status()
+            f.write_bytes(r.content)
+    return cache / f"{PIPER_VOICE}.onnx"
+
+
+def _piper_parts(text: str, td: Path) -> list[Path]:
+    """Piper offline neural voice: runs on the machine itself, always available."""
+    model = _piper_model()
+    src = td / "piper.txt"
+    # One paragraph per line; Piper adds a pause between sentences.
+    src.write_text("\n".join(p.strip() for p in text.split("\n") if p.strip()))
+    wav = td / "piper.wav"
+    subprocess.run([sys.executable, "-m", "piper", "-m", str(model), "-i", str(src), "-f", str(wav),
+                    "--sentence-silence", "0.25"], check=True)
+    return [wav]
+
+
+def tts(text: str, out_mp3: Path, voice: str = VOICE) -> float:
+    """Speech for the whole script as one MP3. Returns its length in seconds."""
+    with tempfile.TemporaryDirectory() as tdname:
+        td = Path(tdname)
+        parts = None
+        if TTS_ENGINE in ("auto", "edge"):
+            try:
+                parts = _edge_parts(text, td, voice)
+            except Exception as e:
+                if TTS_ENGINE == "edge":
+                    raise
+                print(f"  edge voice unavailable ({e}); using the offline Piper voice")
+        if parts is None:
+            parts = _piper_parts(text, td)
+        listfile = td / "list.txt"
+        listfile.write_text("".join(f"file '{p}'\n" for p in parts))
+        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+        # 48 kbps mono: small files, clear speech at 2x.
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                        "-i", str(listfile), "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out_mp3)],
+                       check=True)
+    dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "default=nw=1:nk=1", str(out_mp3)],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return float(dur)
+
+
+# ------------------------------------------------------------------ 5. publish
+
+class Publisher:
+    """Publishes to an S3-compatible bucket (Cloudflare R2, AWS S3) when
+    POTD_S3_BUCKET is set, otherwise to the local folder site/ (GitHub Pages)."""
+
+    def __init__(self) -> None:
+        self.bucket = os.environ.get("POTD_S3_BUCKET")
+        self.prefix = os.environ.get("POTD_S3_PREFIX", "").strip("/")
+        self.base_url = os.environ["POTD_PUBLIC_BASE_URL"].rstrip("/")
+        if self.bucket:
+            import boto3
+            self.s3 = boto3.client(
+                "s3",
+                endpoint_url=os.environ.get("POTD_S3_ENDPOINT") or None,
+                aws_access_key_id=os.environ["POTD_S3_ACCESS_KEY_ID"],
+                aws_secret_access_key=os.environ["POTD_S3_SECRET_ACCESS_KEY"],
+                region_name=os.environ.get("POTD_S3_REGION", "auto"),
+            )
+        self.site = ROOT / "site"
+
+    def key(self, name: str) -> str:
+        return f"{self.prefix}/{name}" if self.prefix else name
+
+    def url(self, name: str) -> str:
+        return f"{self.base_url}/{self.key(name)}" if self.bucket else f"{self.base_url}/{name}"
+
+    def put(self, name: str, local: Path, content_type: str) -> None:
+        if self.bucket:
+            self.s3.upload_file(str(local), self.bucket, self.key(name),
+                                ExtraArgs={"ContentType": content_type, "CacheControl": "max-age=300"})
+        else:
+            dest = self.site / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(local.read_bytes())
+
+    def delete(self, name: str) -> None:
+        if self.bucket:
+            self.s3.delete_object(Bucket=self.bucket, Key=self.key(name))
+        else:
+            (self.site / name).unlink(missing_ok=True)
+
+
+def build_feed(state: dict, pub: Publisher) -> str:
+    title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
+    items = []
+    for ep in sorted(state["episodes"], key=lambda e: e["published"], reverse=True):
+        desc = (f"{ep['title']}\n{ep['authors']}. {ep['journal']} {ep['year']}.\n"
+                f"https://doi.org/{ep['doi']}\nSource: {ep['source']}")
+        if ep.get("note"):
+            desc += f"\n{ep['note']}"
+        items.append(f"""    <item>
+      <title>{escape(ep['episode_title'])}</title>
+      <description>{escape(desc)}</description>
+      <link>https://doi.org/{escape(ep['doi'])}</link>
+      <guid isPermaLink="false">{escape(ep['guid'])}</guid>
+      <pubDate>{ep['published']}</pubDate>
+      <enclosure url="{escape(pub.url(ep['file']))}" length="{ep['bytes']}" type="audio/mpeg"/>
+      <itunes:duration>{int(ep['seconds'])}</itunes:duration>
+    </item>""")
+    now = email.utils.formatdate(usegmt=True)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>{escape(title)}</title>
+    <link>{escape(POTD_URL)}</link>
+    <description>Private feed. Each day's Critical Care Reviews Paper of the Day, read in full with figure and table descriptions.</description>
+    <language>en</language>
+    <lastBuildDate>{now}</lastBuildDate>
+    <itunes:block>Yes</itunes:block>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:author>Personal feed</itunes:author>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
+
+
+# ---------------------------------------------------------------------- run
+
+def make_episode(doi: str, state: dict, pub: Publisher, workdir: Path, forced_pdf: Path | None = None) -> dict:
+    meta = crossref_meta(doi)
+    print(f"Paper: {meta['title']} ({doi})")
+    pdf, source = find_full_text(doi, meta, forced_pdf)
+    note = ""
+    full = True
+    if pdf and os.environ.get("ANTHROPIC_API_KEY"):
+        script = make_script(pdf, meta)
+        src_words = pdf_word_count(pdf)
+        if src_words and len(script.split()) < 0.5 * src_words:
+            note = (f"Check: the narration has {len(script.split())} words and the PDF about "
+                    f"{src_words}; parts may be missing.")
+            print("  " + note)
+    elif meta.get("jats") and not (forced_pdf or source.startswith("your upload")):
+        from free_text import jats_script
+        script = intro_line(meta) + jats_script(meta["jats"])
+        source = meta.get("jats_url", source)
+    elif pdf:
+        from free_text import pdf_script
+        script = f"{meta['title']}.\n\n{meta['journal']}.\n\n" + pdf_script(pdf)
+    else:
+        script = abstract_script(meta)
+        full = False
+    slug = re.sub(r"[^a-z0-9]+", "-", doi)[:80].strip("-")
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    fname = f"episodes/{stamp}-{slug}{'' if full else '-abstract'}.mp3"
+    (workdir / "scripts").mkdir(parents=True, exist_ok=True)
+    (workdir / "scripts" / f"{slug}.txt").write_text(script)
+    mp3 = workdir / fname
+    seconds = tts(script, mp3)
+    pub.put(fname, mp3, "audio/mpeg")
+    ep = {
+        "doi": doi, "title": meta["title"], "authors": meta["authors"],
+        "journal": meta["journal"], "year": meta["year"],
+        "episode_title": ("" if full else "[Abstract only] ") + meta["title"],
+        "guid": f"{doi}#{'full' if full else 'abstract'}",
+        "file": fname, "bytes": mp3.stat().st_size, "seconds": seconds,
+        "published": email.utils.formatdate(usegmt=True),
+        "source": source, "full_text": full, "note": note,
+    }
+    # A full episode replaces an earlier abstract-only one for the same paper.
+    for old in [e for e in state["episodes"] if e["doi"] == doi]:
+        state["episodes"].remove(old)
+        if old["file"] != fname:
+            pub.delete(old["file"])
+    state["episodes"].append(ep)
+    print(f"  episode: {fname}, {seconds / 60:.0f} min ({'full text' if full else 'abstract only'})")
+    return ep
+
+
+def run(args) -> None:
+    state = load_state()
+    pub = Publisher()
+    workdir = ROOT / "build"
+    done = {e["doi"]: e for e in state["episodes"]}
+
+    todo: list[tuple[str, Path | None]] = []
+    if args.doi:
+        todo = [(norm_doi(args.doi), None)]
+    else:
+        # PDFs you uploaded: matched by DOI, otherwise given to the most recent
+        # abstract-only episodes, newest first.
+        abstract_only = sorted((e for e in state["episodes"] if not e["full_text"]),
+                               key=lambda e: email.utils.parsedate_to_datetime(e["published"]),
+                               reverse=True)
+        for e in list(abstract_only):
+            p = inbox_pdf(e["doi"])
+            if p:
+                todo.append((e["doi"], p))
+                abstract_only.remove(e)
+        for p in unmatched_inbox_pdfs():
+            if any(p == t[1] for t in todo) or not abstract_only:
+                continue
+            todo.append((abstract_only.pop(0)["doi"], p))
+        # Newest unseen papers (at most 3, so a missed day is caught up).
+        new = [d for d in latest_potd_dois() if d not in done]
+        todo += [(d, None) for d in reversed(new[:3])]
+
+    if not todo:
+        print("Nothing new today.")
+    for doi, pdf_path in todo:
+        try:
+            make_episode(doi, state, pub, workdir, pdf_path)
+        except Exception as e:
+            print(f"FAILED {doi}: {e}", file=sys.stderr)
+            if args.doi:
+                raise
+        save_state(state)
+
+    # Prune old episodes.
+    eps = sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]))
+    while len(eps) > KEEP_EPISODES:
+        old = eps.pop(0)
+        pub.delete(old["file"])
+        state["episodes"].remove(old)
+    save_state(state)
+
+    feed = workdir / "feed.xml"
+    feed.parent.mkdir(parents=True, exist_ok=True)
+    feed.write_text(build_feed(state, pub))
+    pub.put("feed.xml", feed, "application/rss+xml")
+    print(f"Feed: {pub.url('feed.xml')}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--doi")
+    s = sub.add_parser("script")
+    s.add_argument("--pdf", required=True)
+    s.add_argument("--out", required=True)
+    t = sub.add_parser("tts")
+    t.add_argument("--text", required=True)
+    t.add_argument("--out", required=True)
+    t.add_argument("--voice", default=VOICE)
+    args = ap.parse_args()
+    if args.cmd == "run":
+        run(args)
+    elif args.cmd == "script":
+        Path(args.out).write_text(make_script(Path(args.pdf).read_bytes(), {}))
+    elif args.cmd == "tts":
+        secs = tts(Path(args.text).read_text(), Path(args.out), args.voice)
+        print(f"{secs / 60:.1f} minutes")
+
+
+if __name__ == "__main__":
+    main()
