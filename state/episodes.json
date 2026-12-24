@@ -15,6 +15,23 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13894031.1/PMC13894031.1.xml",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1016/j.aicoj.2026.100212",
+      "title": "Hemodynamics during veno-arterial ECMO: from physiology to clinical practice",
+      "authors": "Marine Amiot, Guillaume Franchineau, Jean-R\u00e9mi Lavillegrand et al.",
+      "journal": "Annals of Intensive Care",
+      "year": "2027",
+      "kind": "extra",
+      "episode_title": "Hemodynamics during veno-arterial ECMO: from physiology to clinical practice",
+      "guid": "10.1016/j.aicoj.2026.100212#full",
+      "file": "episodes/2026-12-24-10-1016-j-aicoj-2026-100212.mp3",
+      "bytes": 7301805,
+      "seconds": 1825.392,
+      "published": "Thu, 24 Dec 2026 00:08:41 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13883256.1/PMC13883256.1.xml",
+      "full_text": true,
+      "note": ""
     }
   ]
 }
