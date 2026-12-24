@@ -25,6 +25,7 @@ import asyncio
 import base64
 import datetime as dt
 import email.utils
+import hashlib
 import html
 import json
 import os
@@ -46,7 +47,8 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 
 MODEL = os.environ.get("POTD_MODEL", "claude-opus-5-5")
 VOICE = os.environ.get("POTD_VOICE", "en-US-AndrewMultilingualNeural")
-KEEP_EPISODES = int(os.environ.get("POTD_KEEP_EPISODES", "60"))
+KEEP_EPISODES = int(os.environ.get("POTD_KEEP_EPISODES", "20"))
+KEEP_EXTRAS = int(os.environ.get("POTD_KEEP_EXTRAS", "40"))
 CONTACT_EMAIL = os.environ.get("POTD_CONTACT_EMAIL") or "potd-podcast@example.com"
 
 session = requests.Session()
@@ -169,14 +171,17 @@ def pmc_cloud_files(pmcid: str, ext: str) -> list[str]:
         return []
 
 
-def find_full_text(doi: str, meta: dict, forced_pdf: Path | None = None) -> tuple[bytes | None, str]:
+def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) -> tuple[bytes | None, str]:
     """Returns (pdf bytes or None, source). Also stores PMC JATS XML, when there
-    is one, in meta["jats"] for the free script builder."""
-    p = forced_pdf or inbox_pdf(doi)
+    is one, in meta["jats"] for the free script builder (it reads more cleanly
+    than any PDF, so it is used even when you supplied the PDF)."""
+    p = forced_pdf or (inbox_pdf(doi) if doi else None)
     if p:
-        meta.pop("jats", None)
         data = p.read_bytes()
-        retire_inbox_pdf(p)
+        if INBOX in p.resolve().parents:
+            retire_inbox_pdf(p)
+        if doi:
+            find_full_text(doi, meta)  # only to pick up open-access JATS text, if any
         return data, f"your upload ({p.name})"
 
     candidates: list[str] = []
@@ -421,7 +426,7 @@ def tts(text: str, out_mp3: Path, voice: str = VOICE) -> float:
         out_mp3.parent.mkdir(parents=True, exist_ok=True)
         # 48 kbps mono: small files, clear speech at 2x.
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-                        "-i", str(listfile), "-ac", "1", "-ar", "24000", "-b:a", "48k", str(out_mp3)],
+                        "-i", str(listfile), "-ac", "1", "-ar", "24000", "-b:a", "32k", str(out_mp3)],
                        check=True)
     dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                           "-of", "default=nw=1:nk=1", str(out_mp3)],
@@ -495,7 +500,7 @@ def build_feed(state: dict, pub: Publisher) -> str:
   <channel>
     <title>{escape(title)}</title>
     <link>{escape(POTD_URL)}</link>
-    <description>Private feed. Each day's Critical Care Reviews Paper of the Day, read in full with figure and table descriptions.</description>
+    <description>Private feed. Critical Care Reviews Paper of the Day and papers you add, read aloud: title, journal and full manuscript text.</description>
     <language>en</language>
     <lastBuildDate>{now}</lastBuildDate>
     <itunes:block>Yes</itunes:block>
@@ -509,30 +514,62 @@ def build_feed(state: dict, pub: Publisher) -> str:
 
 # ---------------------------------------------------------------------- run
 
-def make_episode(doi: str, state: dict, pub: Publisher, workdir: Path, forced_pdf: Path | None = None) -> dict:
-    meta = crossref_meta(doi)
-    print(f"Paper: {meta['title']} ({doi})")
+def pdf_identity(pdf: bytes) -> tuple[str | None, str]:
+    """(DOI, title) guessed from a PDF's first page."""
+    import pymupdf
+    doc = pymupdf.open(stream=pdf, filetype="pdf")
+    first = doc[0].get_text() if len(doc) else ""
+    doi = None
+    for m in re.finditer(r"10\.\d{4,9}/[^\s\"<>\]\[]+", first):
+        cand = norm_doi(m.group(0)).rstrip(").,;")
+        meta = crossref_meta(cand)
+        words = [w for w in re.findall(r"[a-z]{4,}", meta["title"].lower())][:8]
+        page = first.lower()
+        if words and sum(w in page for w in words) >= 0.6 * len(words):
+            doi = cand
+            break
+    title = (doc.metadata or {}).get("title") or ""
+    if len(title) < 15:
+        # Largest text on page 1.
+        spans = [(sp["size"], sp["text"].strip()) for b in doc[0].get_text("dict")["blocks"]
+                 for l in b.get("lines", []) for sp in l["spans"] if sp["text"].strip()] if len(doc) else []
+        if spans:
+            top = max(sz for sz, _ in spans)
+            title = " ".join(t for sz, t in spans if sz >= top - 0.5)
+    return doi, re.sub(r"\s+", " ", title).strip() or "Uploaded paper"
+
+
+def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
+                 forced_pdf: Path | None = None, kind: str = "daily") -> dict:
+    if doi:
+        meta = crossref_meta(doi)
+    else:
+        _, title = pdf_identity(forced_pdf.read_bytes())
+        meta = {"doi": None, "title": title, "authors": "", "journal": "", "year": ""}
+    key = doi or "upload-" + hashlib.sha1(forced_pdf.read_bytes()).hexdigest()[:10]
+    print(f"Paper: {meta['title']} ({key})")
     pdf, source = find_full_text(doi, meta, forced_pdf)
     note = ""
     full = True
-    if pdf and os.environ.get("ANTHROPIC_API_KEY"):
+    if meta.get("jats"):
+        from free_text import jats_script
+        script = jats_script(meta["jats"])
+        source = meta.get("jats_url", source)
+    elif pdf and os.environ.get("ANTHROPIC_API_KEY"):
         script = make_script(pdf, meta)
         src_words = pdf_word_count(pdf)
         if src_words and len(script.split()) < 0.5 * src_words:
             note = (f"Check: the narration has {len(script.split())} words and the PDF about "
                     f"{src_words}; parts may be missing.")
             print("  " + note)
-    elif meta.get("jats") and not (forced_pdf or source.startswith("your upload")):
-        from free_text import jats_script
-        script = intro_line(meta) + jats_script(meta["jats"])
-        source = meta.get("jats_url", source)
     elif pdf:
         from free_text import pdf_script
-        script = f"{meta['title']}.\n\n{meta['journal']}.\n\n" + pdf_script(pdf)
+        head = f"{meta['title']}.\n\n" + (f"{meta['journal']}.\n\n" if meta["journal"] else "")
+        script = head + pdf_script(pdf)
     else:
         script = abstract_script(meta)
         full = False
-    slug = re.sub(r"[^a-z0-9]+", "-", doi)[:80].strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", key.lower())[:80].strip("-")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     fname = f"episodes/{stamp}-{slug}{'' if full else '-abstract'}.mp3"
     (workdir / "scripts").mkdir(parents=True, exist_ok=True)
@@ -541,22 +578,73 @@ def make_episode(doi: str, state: dict, pub: Publisher, workdir: Path, forced_pd
     seconds = tts(script, mp3)
     pub.put(fname, mp3, "audio/mpeg")
     ep = {
-        "doi": doi, "title": meta["title"], "authors": meta["authors"],
-        "journal": meta["journal"], "year": meta["year"],
+        "doi": key, "title": meta["title"], "authors": meta["authors"],
+        "journal": meta["journal"], "year": meta["year"], "kind": kind,
         "episode_title": ("" if full else "[Abstract only] ") + meta["title"],
-        "guid": f"{doi}#{'full' if full else 'abstract'}",
+        "guid": f"{key}#{'full' if full else 'abstract'}",
         "file": fname, "bytes": mp3.stat().st_size, "seconds": seconds,
         "published": email.utils.formatdate(usegmt=True),
         "source": source, "full_text": full, "note": note,
     }
-    # A full episode replaces an earlier abstract-only one for the same paper.
-    for old in [e for e in state["episodes"] if e["doi"] == doi]:
+    # A new episode replaces an earlier one for the same paper.
+    for old in [e for e in state["episodes"] if e["doi"] == key]:
         state["episodes"].remove(old)
+        ep["kind"] = old.get("kind", kind) if kind == "daily" else kind
         if old["file"] != fname:
             pub.delete(old["file"])
     state["episodes"].append(ep)
     print(f"  episode: {fname}, {seconds / 60:.0f} min ({'full text' if full else 'abstract only'})")
     return ep
+
+
+def prune(state: dict, pub: Publisher) -> None:
+    """Daily papers and your own papers are kept separately, so a backlog never
+    pushes out the daily episodes and the daily episodes never push out yours."""
+    limits = {"daily": KEEP_EPISODES, "extra": KEEP_EXTRAS}
+    for kind, limit in limits.items():
+        eps = sorted((e for e in state["episodes"] if e.get("kind", "daily") == kind),
+                     key=lambda e: email.utils.parsedate_to_datetime(e["published"]))
+        while len(eps) > limit:
+            old = eps.pop(0)
+            pub.delete(old["file"])
+            state["episodes"].remove(old)
+
+
+def add(args) -> None:
+    """Extra episodes for papers you choose: PDFs, DOIs, or links."""
+    state = load_state()
+    pub = Publisher()
+    workdir = ROOT / "build"
+    for item in args.items:
+        try:
+            path = Path(item)
+            if path.exists():
+                pdf = path.read_bytes()
+                if not is_pdf(pdf):
+                    raise RuntimeError(f"{item} is not a PDF")
+                doi, _ = pdf_identity(pdf)
+                make_episode(doi, state, pub, workdir, forced_pdf=path, kind="extra")
+            else:
+                m = re.search(r"10\.\d{4,9}/\S+", item)
+                if m:
+                    make_episode(norm_doi(m.group(0)), state, pub, workdir, kind="extra")
+                else:
+                    pdf = try_pdf(item)
+                    if not pdf:
+                        raise RuntimeError(f"could not get a PDF from {item}")
+                    tmp = workdir / "download.pdf"
+                    tmp.parent.mkdir(parents=True, exist_ok=True)
+                    tmp.write_bytes(pdf)
+                    doi, _ = pdf_identity(pdf)
+                    make_episode(doi, state, pub, workdir, forced_pdf=tmp, kind="extra")
+        except Exception as e:
+            print(f"FAILED {item}: {e}", file=sys.stderr)
+        save_state(state)
+        publish_feed(state, pub, workdir)
+    prune(state, pub)
+    save_state(state)
+    publish_feed(state, pub, workdir)
+    print(f"Feed: {pub.url('feed.xml')}")
 
 
 def run(args) -> None:
@@ -592,7 +680,8 @@ def run(args) -> None:
         print("Nothing new today.")
     for doi, pdf_path in todo:
         try:
-            make_episode(doi, state, pub, workdir, pdf_path)
+            make_episode(doi, state, pub, workdir, pdf_path,
+                         kind="extra" if args.doi else "daily")
         except Exception as e:
             print(f"FAILED {doi}: {e}", file=sys.stderr)
             if args.doi:
@@ -600,12 +689,7 @@ def run(args) -> None:
         save_state(state)
         publish_feed(state, pub, workdir)  # each finished episode goes out right away
 
-    # Prune old episodes.
-    eps = sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]))
-    while len(eps) > KEEP_EPISODES:
-        old = eps.pop(0)
-        pub.delete(old["file"])
-        state["episodes"].remove(old)
+    prune(state, pub)
     save_state(state)
 
     publish_feed(state, pub, workdir)
@@ -624,6 +708,8 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--doi")
+    a = sub.add_parser("add", help="episodes for your own papers: PDF files, DOIs or links")
+    a.add_argument("items", nargs="+")
     s = sub.add_parser("script")
     s.add_argument("--pdf", required=True)
     s.add_argument("--out", required=True)
@@ -634,6 +720,8 @@ def main() -> None:
     args = ap.parse_args()
     if args.cmd == "run":
         run(args)
+    elif args.cmd == "add":
+        add(args)
     elif args.cmd == "script":
         Path(args.out).write_text(make_script(Path(args.pdf).read_bytes(), {}))
     elif args.cmd == "tts":

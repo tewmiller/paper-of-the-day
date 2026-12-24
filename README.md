@@ -69,6 +69,14 @@ folder, but they stay in the repository's history, and with Pages hosting the
 repository and its episodes are public. Only upload papers you are free to
 share, or switch to private hosting first.
 
+## Adding your own papers
+`tools/add_papers.sh` makes extra episodes for any papers, from a computer with
+push access: `tools/add_papers.sh paper.pdf 10.1177/1751143726149 https://...`.
+It reads open-access text where it exists, uses your PDF otherwise, and never
+commits the PDF. Your papers are kept separately from the daily ones (newest
+40, variable `POTD_KEEP_EXTRAS`), so a backlog never pushes daily episodes out.
+**Run workflow** with a DOI does the same for an open-access paper.
+
 ## Manual runs and options
 - **Run workflow** with a DOI makes an episode for any paper.
 - Repository variables (Settings > Variables): `POTD_MODEL`, `POTD_VOICE`, `POTD_TTS`
