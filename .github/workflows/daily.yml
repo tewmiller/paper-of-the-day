@@ -81,10 +81,6 @@ jobs:
         run: |
           cd site
           touch .nojekyll
-          cat > index.html <<HTML
-          <!doctype html><meta charset="utf-8"><title>Paper of the Day feed</title>
-          <p>Private podcast feed. Add <code>${POTD_PUBLIC_BASE_URL}/feed.xml</code> to your podcast app.</p>
-          HTML
           git init -q -b gh-pages
           git config user.name "potd-bot"
           git config user.email "potd-bot@users.noreply.github.com"

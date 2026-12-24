@@ -624,8 +624,8 @@ def build_feed(state: dict, pub: Publisher) -> str:
     <link>{escape(POTD_URL)}</link>
     <description>{escape(FEED_DESCRIPTION)}</description>
     <language>en</language>
-    <image><url>{escape(pub.url("cover.jpg"))}</url><title>{escape(title)}</title><link>{escape(POTD_URL)}</link></image>
-    <itunes:image href="{escape(pub.url("cover.jpg"))}"/>
+    <image><url>{escape(pub.url(cover_name()))}</url><title>{escape(title)}</title><link>{escape(POTD_URL)}</link></image>
+    <itunes:image href="{escape(pub.url(cover_name()))}"/>
     <itunes:summary>{escape(FEED_DESCRIPTION)}</itunes:summary>
     <itunes:category text="Science"><itunes:category text="Medicine"/></itunes:category>
     <lastBuildDate>{now}</lastBuildDate>
@@ -901,10 +901,54 @@ def run(args) -> None:
     print(f"Feed: {pub.url('feed.xml')}")
 
 
+def cover_name() -> str:
+    """Cover file name changes with the picture, so podcast apps fetch a new one."""
+    f = ROOT / "assets" / "cover.jpg"
+    return f"cover-{hashlib.sha1(f.read_bytes()).hexdigest()[:8]}.jpg" if f.exists() else "cover.jpg"
+
+
+def build_page(state: dict, pub: Publisher) -> str:
+    """A web page for the feed: what it is, how to subscribe, and the papers."""
+    from html import escape as h
+    title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
+    feed = pub.url("feed.xml")
+    rows = []
+    for ep in sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]), reverse=True):
+        when = email.utils.parsedate_to_datetime(ep["published"]).strftime("%-d %b %Y")
+        cite = ", ".join(x for x in (ep.get("authors"), ep.get("journal"), str(ep.get("year") or "")) if x)
+        link = f"https://doi.org/{ep['doi']}" if str(ep["doi"]).startswith("10.") else ""
+        name = f'<a href="{link}">{h(ep["title"])}</a>' if link else h(ep["title"])
+        rows.append(f"<li><b>{name}</b><br><small>{h(cite)} &middot; {when} &middot; "
+                    f"{int(ep['seconds'] // 60)} min &middot; <a href=\"{h(pub.url(ep['file']))}\">mp3</a></small></li>")
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{h(title)}</title>
+<link rel="alternate" type="application/rss+xml" title="{h(title)}" href="{h(feed)}">
+<style>
+body{{font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#13213a}}
+header{{display:flex;gap:1.25rem;align-items:center}} header img{{width:9rem;border-radius:12px}}
+code{{background:#eef2f7;padding:.15rem .35rem;border-radius:4px;word-break:break-all}}
+li{{margin:.7rem 0}} small{{color:#566}} a{{color:#0b6e63}}
+</style></head><body>
+<header><img src="{h(pub.url(cover_name()))}" alt=""><h1>{h(title)}</h1></header>
+<p>{h(FEED_DESCRIPTION)}</p>
+<h2>Subscribe</h2>
+<p>Copy this address into your podcast app (in Overcast: <b>+</b>, then <b>Add URL</b>; in Apple Podcasts: <b>Library</b>, <b>&hellip;</b>, <b>Follow a Show by URL</b>):</p>
+<p><code>{h(feed)}</code></p>
+<h2>Episodes</h2>
+<ul>{"".join(rows)}</ul>
+</body></html>
+"""
+
+
 def publish_feed(state: dict, pub: Publisher, workdir: Path) -> None:
     cover = ROOT / "assets" / "cover.jpg"
     if cover.exists():
-        pub.put("cover.jpg", cover, "image/jpeg")
+        pub.put(cover_name(), cover, "image/jpeg")
+    page = workdir / "index.html"
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(build_page(state, pub))
+    pub.put("index.html", page, "text/html")
     feed = workdir / "feed.xml"
     feed.parent.mkdir(parents=True, exist_ok=True)
     feed.write_text(build_feed(state, pub))
