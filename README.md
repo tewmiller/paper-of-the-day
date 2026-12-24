@@ -1,4 +1,4 @@
-# Paper of the Day, read aloud
+# Critical Care Paper of the Day
 
 Every morning this makes a podcast episode of the Critical Care Reviews
 [Paper of the Day](https://criticalcarereviews.com/latest-evidence/paper-of-the-day):

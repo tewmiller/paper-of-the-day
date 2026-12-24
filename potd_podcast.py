@@ -631,7 +631,7 @@ def build_feed(state: dict, pub: Publisher) -> str:
     <lastBuildDate>{now}</lastBuildDate>
     <itunes:block>Yes</itunes:block>
     <itunes:explicit>false</itunes:explicit>
-    <itunes:author>Paper of the Day, read aloud</itunes:author>
+    <itunes:author>Critical Care Paper of the Day</itunes:author>
 {chr(10).join(items)}
   </channel>
 </rss>
