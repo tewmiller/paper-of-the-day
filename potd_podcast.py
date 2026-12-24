@@ -574,14 +574,39 @@ class Publisher:
             (self.site / name).unlink(missing_ok=True)
 
 
+FEED_DESCRIPTION = (
+    "The critical care Paper of the Day picked by Critical Care Reviews "
+    "(criticalcarereviews.com), plus a few extra papers, read aloud in full: the title, the "
+    "journal and the whole manuscript text. Figures, tables, author lists and references "
+    "are left out. Each episode credits the authors and links to the original paper, which "
+    "remains the authoritative version. This is an unofficial listening feed, not "
+    "affiliated with Critical Care Reviews, the authors or the publishers. The voice is "
+    "computer generated, so check doses and numbers against the paper.")
+
+
+def show_notes(ep: dict) -> str:
+    """HTML show notes: credit and link for the paper."""
+    from html import escape as h
+    doi = f"https://doi.org/{ep['doi']}" if str(ep["doi"]).startswith("10.") else ""
+    cite = ", ".join(x for x in (ep.get("authors"), ep.get("journal"), str(ep.get("year") or "")) if x)
+    parts = [f"<p><b>{h(ep['title'])}</b></p>"]
+    if cite:
+        parts.append(f"<p>{h(cite)}</p>")
+    if doi:
+        parts.append(f'<p>Original paper: <a href="{doi}">{doi}</a></p>')
+    if ep.get("kind", "daily") == "daily":
+        parts.append(f'<p>Chosen as a <a href="{POTD_URL}">Critical Care Reviews Paper of the Day</a>.</p>')
+    parts.append("<p>Read aloud in full by a computer voice. Figures, tables and references are "
+                 "left out, and the chapters follow the paper's sections. All rights in the paper "
+                 "stay with its authors and publisher.</p>")
+    return "".join(parts)
+
+
 def build_feed(state: dict, pub: Publisher) -> str:
     title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
     items = []
     for ep in sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]), reverse=True):
-        desc = (f"{ep['title']}\n{ep['authors']}. {ep['journal']} {ep['year']}.\n"
-                f"https://doi.org/{ep['doi']}\nSource: {ep['source']}")
-        if ep.get("note"):
-            desc += f"\n{ep['note']}"
+        desc = show_notes(ep)
         items.append(f"""    <item>
       <title>{escape(ep['episode_title'])}</title>
       <description>{escape(desc)}</description>
@@ -597,12 +622,16 @@ def build_feed(state: dict, pub: Publisher) -> str:
   <channel>
     <title>{escape(title)}</title>
     <link>{escape(POTD_URL)}</link>
-    <description>Private feed. Critical Care Reviews Paper of the Day and papers you add, read aloud: title, journal and full manuscript text.</description>
+    <description>{escape(FEED_DESCRIPTION)}</description>
     <language>en</language>
+    <image><url>{escape(pub.url("cover.jpg"))}</url><title>{escape(title)}</title><link>{escape(POTD_URL)}</link></image>
+    <itunes:image href="{escape(pub.url("cover.jpg"))}"/>
+    <itunes:summary>{escape(FEED_DESCRIPTION)}</itunes:summary>
+    <itunes:category text="Science"><itunes:category text="Medicine"/></itunes:category>
     <lastBuildDate>{now}</lastBuildDate>
     <itunes:block>Yes</itunes:block>
     <itunes:explicit>false</itunes:explicit>
-    <itunes:author>Personal feed</itunes:author>
+    <itunes:author>Paper of the Day, read aloud</itunes:author>
 {chr(10).join(items)}
   </channel>
 </rss>
@@ -873,6 +902,9 @@ def run(args) -> None:
 
 
 def publish_feed(state: dict, pub: Publisher, workdir: Path) -> None:
+    cover = ROOT / "assets" / "cover.jpg"
+    if cover.exists():
+        pub.put("cover.jpg", cover, "image/jpeg")
     feed = workdir / "feed.xml"
     feed.parent.mkdir(parents=True, exist_ok=True)
     feed.write_text(build_feed(state, pub))
