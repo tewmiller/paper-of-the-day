@@ -287,6 +287,23 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13122231.1/PMC13122231.1.xml",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.5005/jp-journals-10071-25303",
+      "title": "Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management",
+      "authors": "Duaa A Faruqi, Noor Alhamdan, Azn Faruqi et al.",
+      "journal": "Indian Journal of Critical Care Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management",
+      "guid": "10.5005/jp-journals-10071-25303#full",
+      "file": "episodes/2026-12-24-10-5005-jp-journals-10071-25303.mp3",
+      "bytes": 12042927,
+      "seconds": 3006.456,
+      "published": "Thu, 24 Dec 2026 09:22:33 GMT",
+      "source": "your upload (ijccm.pdf)",
+      "full_text": true,
+      "note": ""
     }
   ],
   "needs_pdf": [
@@ -299,11 +316,6 @@
       "doi": "10.1016/j.jcrc.2026.155803",
       "title": "Redefining blood pressure targets in refractory septic shock",
       "journal": "Journal of Critical Care"
-    },
-    {
-      "doi": "10.5005/jp-journals-10071-25303",
-      "title": "Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management",
-      "journal": "Indian Journal of Critical Care Medicine"
     },
     {
       "doi": "10.1016/j.jcrc.2026.155816",
