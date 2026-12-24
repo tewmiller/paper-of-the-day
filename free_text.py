@@ -222,3 +222,115 @@ def pdf_script(pdf: bytes, title: str = "") -> str:
     out = [p for p in out if len(p) > 1 and not re.match(r"^(Fig\.?|Figure|Table|Supplementary)\s*S?\d+", p)]
     out.append("End of paper.")
     return "\n\n".join(out)
+
+
+# ------------------------------------------------------- PDF via layout model
+
+STOP_HEADINGS = re.compile(
+    r"^(references|bibliography|acknowledg|declaration|conflicts? of interest|competing interest|"
+    r"funding|author contribution|orcid|supplementa|data availability|ethic|mcqs?|appendix|"
+    r"abbreviations|disclosures?|correspondence|single best answer|multiple choice|self.assessment|"
+    r"further reading|learning objectives|additional information|peer review|publisher|"
+    r"rights and permissions|open access|cite this)", re.I)
+HARD_STOP = re.compile(r"^(single best answer|multiple choice|mcqs?\b|self.assessment|suggested reading|further reading)", re.I)
+REFERENCE = re.compile(r"^\d{1,3}\.\s+(\S.*(\(\d{4}\)|\b(19|20)\d{2}\s*;|et al\.)|[A-Z][\w'’-]+,?\s+[A-Z]{1,3}\b[.,])")
+REF_TAIL = re.compile(r"\((19|20)\d{2}\)|\b(19|20)\d{2}\s*;|\d+\s*[–-]\s*\d+")
+BACK_MATTER = re.compile(r"©|Springer Nature|Elsevier|All rights reserved|licen[cs]e|Published online|"
+                         r"Received:|Accepted:|reprints and permissions", re.I)
+CAPTION = re.compile(r"^(fig\.?|figure|table|box|supplementa\w*)\s*S?\d+", re.I)
+
+
+def layout_pdf_script(pdf_path: str, title: str, journal: str) -> str:
+    """Reading-order text from a PDF using pymupdf4llm (handles columns, drops
+    running headers). Keeps the abstract and body; drops front matter, figures,
+    tables, captions, references and back matter."""
+    import pymupdf4llm
+
+    md = pymupdf4llm.to_markdown(pdf_path, ignore_images=True, table_strategy="lines_strict")
+    md = re.sub(r"<sup>.*?</sup>", "", md)
+    md = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", md)       # links -> text
+    lines = md.split("\n")
+    # Running headers/footers repeat on many pages.
+    counts = Counter(re.sub(r"\d+", "#", re.sub(r"[#*_`]+", "", l).strip().lower()) for l in lines if l.strip())
+    repeated = {k for k, v in counts.items() if v >= 3 and len(k) < 120}
+    out, started, skip_next, skip_block, skip_refs, hard_stop, in_ref = [], False, False, False, False, False, False
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("|"):  # markdown table rows
+            continue
+        heading = line.startswith("#")
+        text = re.sub(r"[#*_`]+", "", line).strip()
+        text = re.sub(r"\s+", " ", text)
+        if not text:
+            continue
+        if re.sub(r"\d+", "#", text.lower()) in repeated:
+            continue
+        if skip_next and not heading:
+            skip_next = False
+            continue
+        skip_next = False
+        if re.match(r"^(keywords?|key words|corresponding author)\b", text, re.I) or "@" in text:
+            skip_next = heading
+            continue
+        if heading:
+            skip_block = False
+            if re.match(r"^(sections|contents|in this article)$", text, re.I):
+                skip_block = True  # table of contents
+                continue
+            if HARD_STOP.match(text):
+                hard_stop = True
+            if hard_stop:
+                continue
+            if STOP_HEADINGS.match(text):
+                # References and back matter are skipped, but in multi-column
+                # layouts a real section (e.g. Conclusions) can come after them.
+                skip_refs = True
+                continue
+            skip_refs = False
+            if not started and re.match(r"^(abstract|summary|key points|introduction|background)\b", text, re.I):
+                started = True
+            if started:
+                out.append(text.rstrip(".:") + ".")
+            continue
+        if skip_refs or hard_stop:
+            continue
+        if skip_block and (len(text) < 120 or "1Clinic" in text or re.search(r"University|Department", text)):
+            continue  # table-of-contents entries (real paragraphs inside it are kept)
+        text = re.sub(r"^[-•·▪●◦\s]+", "", text)
+        if not text:
+            continue
+        if not started:
+            if re.match(r"^(abstract|summary)\b", text, re.I):
+                started = True
+                out.append("Abstract.")
+                text = re.sub(r"^(abstract|summary)[:.\s]*", "", text, flags=re.I)
+                if not text:
+                    continue
+            else:
+                continue
+        if REFERENCE.match(text):
+            in_ref = True
+            continue
+        if in_ref and len(text) < 220 and (REF_TAIL.search(text) or not text.endswith(".")):
+            continue  # continuation of a reference entry
+        in_ref = False
+        if CAPTION.match(text) or BACK_MATTER.search(text) or re.fullmatch(r"\(?(19|20)\d{2}\)?\.?", text):
+            continue
+        if re.match(r"^\d+\s?[A-Z]", text) and re.search(
+                r"University|Hospital|NHS|Trust|Institute|Department|Service|Ambulance|School|College|Centre|Center|Faculty|Division", text) \
+                and len(text) < 250:
+            continue  # author affiliations
+        if re.match(r"^(keywords?|key words)\b", text, re.I):
+            continue
+        out.append(speakable(text))
+    # Re-join paragraphs split across columns or pages.
+    merged: list[str] = []
+    for para in out:
+        if merged and para[:1].islower() and not merged[-1].endswith((".", "?", "!", ":")):
+            merged[-1] = merged[-1] + " " + para
+        else:
+            merged.append(para)
+    head = [f"{title}."] + ([f"{journal}."] if journal else [])
+    return "\n\n".join(head + merged + ["End of paper."])

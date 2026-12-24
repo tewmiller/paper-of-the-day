@@ -585,9 +585,19 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
                     f"{src_words}; parts may be missing.")
             print("  " + note)
     elif pdf:
-        from free_text import pdf_script
-        head = f"{meta['title']}.\n\n" + (f"{meta['journal']}.\n\n" if meta["journal"] else "")
-        script = head + pdf_script(pdf)
+        from free_text import layout_pdf_script, pdf_script
+        try:
+            tmp = workdir / "current.pdf"
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_bytes(pdf)
+            script = layout_pdf_script(str(tmp), meta["title"], meta["journal"])
+            tmp.unlink()
+            if len(script.split()) < 800:
+                raise RuntimeError("too little text found")
+        except Exception as e:
+            print(f"  layout reader failed ({e}); using plain text extraction")
+            head = f"{meta['title']}.\n\n" + (f"{meta['journal']}.\n\n" if meta["journal"] else "")
+            script = head + pdf_script(pdf)
     else:
         script = abstract_script(meta)
         full = False
@@ -701,8 +711,11 @@ def run(args) -> None:
                 continue
             todo.append((abstract_only.pop(0)["doi"], p))
         # Newest unseen papers (at most 3, so a missed day is caught up).
-        new = [d for d in latest_potd_dois() if d not in done]
-        catch_up = 3 if state["episodes"] else 1  # first run: just today's paper
+        recent = latest_potd_dois(limit=max(7, args.backfill or 0))
+        if args.backfill:
+            recent = recent[:args.backfill]
+        new = [d for d in recent if d not in done]
+        catch_up = args.backfill or (3 if state["episodes"] else 1)  # first run: just today's paper
         todo += [(d, None) for d in reversed(new[:catch_up])]
 
     if not todo:
@@ -737,6 +750,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--doi")
+    r.add_argument("--backfill", type=int, help="make episodes for the last N Papers of the Day")
     a = sub.add_parser("add", help="episodes for your own papers: PDF files, DOIs or links")
     a.add_argument("items", nargs="+")
     a.add_argument("--doi", help="DOI for a .txt narration you supply")
