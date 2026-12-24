@@ -66,6 +66,23 @@
       "source": "your text",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1177/17511437261492557",
+      "title": "JICS Education: Cardiogenic Shock",
+      "authors": "Luke Flower, Peter Sherren, Marlies Ostermann et al.",
+      "journal": "Journal of the Intensive Care Society",
+      "year": "2026",
+      "kind": "extra",
+      "episode_title": "JICS Education: Cardiogenic Shock",
+      "guid": "10.1177/17511437261492557#full",
+      "file": "episodes/2026-12-24-10-1177-17511437261492557.mp3",
+      "bytes": 7277517,
+      "seconds": 1819.32,
+      "published": "Thu, 24 Dec 2026 01:08:09 GMT",
+      "source": "your upload (jics.pdf)",
+      "full_text": true,
+      "note": ""
     }
   ]
 }
