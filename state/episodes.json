@@ -49,6 +49,23 @@
       "source": "your text",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1016/j.bjae.2024.08.003",
+      "title": "Pulmonary artery catheterisation",
+      "authors": "N. Gilbert-Kawai, R. Chen, S. Patel",
+      "journal": "BJA Education",
+      "year": "2024",
+      "kind": "extra",
+      "episode_title": "Pulmonary artery catheterisation",
+      "guid": "10.1016/j.bjae.2024.08.003#full",
+      "file": "episodes/2026-12-24-10-1016-j-bjae-2024-08-003.mp3",
+      "bytes": 7824141,
+      "seconds": 1955.976,
+      "published": "Thu, 24 Dec 2026 01:01:05 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": ""
     }
   ]
 }
