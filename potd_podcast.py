@@ -910,7 +910,7 @@ def cover_name() -> str:
 def build_page(state: dict, pub: Publisher) -> str:
     """A web page for the feed: what it is, how to subscribe, and the papers."""
     from html import escape as h
-    title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
+    title = os.environ.get("POTD_PAGE_TITLE", "Critical Care Paper of the Day")
     feed = pub.url("feed.xml")
     rows = []
     for ep in sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]), reverse=True):
