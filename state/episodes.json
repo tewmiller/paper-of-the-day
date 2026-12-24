@@ -168,14 +168,26 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12852493.2/PMC12852493.2.xml",
       "full_text": true,
       "note": ""
-    }
-  ],
-  "needs_pdf": [
+    },
     {
       "doi": "10.1128/cmr.00162-23",
       "title": "Bacterial and fungal infections in persons who inject drugs",
-      "journal": "Clinical Microbiology Reviews"
-    },
+      "authors": "Jeffrey Masters, David Goodman-Meza, Danielle Russell et al.",
+      "journal": "Clinical Microbiology Reviews",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Bacterial and fungal infections in persons who inject drugs",
+      "guid": "10.1128/cmr.00162-23#full",
+      "file": "episodes/2026-12-24-10-1128-cmr-00162-23.mp3",
+      "bytes": 25801965,
+      "seconds": 6450.432,
+      "published": "Thu, 24 Dec 2026 02:35:05 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": ""
+    }
+  ],
+  "needs_pdf": [
     {
       "doi": "10.62838/jccm-2026-0073",
       "title": "Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision",
