@@ -185,14 +185,26 @@
       "source": "your text",
       "full_text": true,
       "note": ""
-    }
-  ],
-  "needs_pdf": [
+    },
     {
       "doi": "10.62838/jccm-2026-0073",
       "title": "Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision",
-      "journal": "Journal of Critical Care Medicine"
-    },
+      "authors": "Daniel Agust\u00edn Godoy, Jorge Lu\u00eds Paranhos, Juan Antonio Llompart-Pou et al.",
+      "journal": "Journal of Critical Care Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision",
+      "guid": "10.62838/jccm-2026-0073#full",
+      "file": "episodes/2026-12-24-10-62838-jccm-2026-0073.mp3",
+      "bytes": 12147981,
+      "seconds": 3036.936,
+      "published": "Thu, 24 Dec 2026 02:45:36 GMT",
+      "source": "your upload (jccm.pdf)",
+      "full_text": true,
+      "note": ""
+    }
+  ],
+  "needs_pdf": [
     {
       "doi": "10.1177/08850666261466238",
       "title": "Acute Severe Asthma in the Intensive Care Unit: From Bronchodilators to Extracorporeal Membrane Oxygenation",
