@@ -270,6 +270,23 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13735897.1/PMC13735897.1.xml",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1016/j.aicoj.2026.100064",
+      "title": "Brain neurovascular unit biomarkers: a hypothesis-driven paradigm to advance understanding of post-cardiac arrest cerebral injury",
+      "authors": "Mathieu Bellal, Suzanne Goursaud, Marina Rubio et al.",
+      "journal": "Annals of Intensive Care",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Brain neurovascular unit biomarkers: a hypothesis-driven paradigm to advance understanding of post-cardiac arrest cerebral injury",
+      "guid": "10.1016/j.aicoj.2026.100064#full",
+      "file": "episodes/2026-12-24-10-1016-j-aicoj-2026-100064.mp3",
+      "bytes": 7893192,
+      "seconds": 1970.664,
+      "published": "Thu, 24 Dec 2026 09:09:27 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13122231.1/PMC13122231.1.xml",
+      "full_text": true,
+      "note": ""
     }
   ],
   "needs_pdf": [
