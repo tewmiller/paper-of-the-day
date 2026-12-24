@@ -304,38 +304,61 @@
       "source": "your upload (ijccm.pdf)",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.3389/fcvm.2026.1836476",
+      "title": "Treatment of supraventricular arrhythmias in critical care patients with sepsis",
+      "authors": "Tomas Tencer, Petr Waldauf, Martin Balik",
+      "journal": "Frontiers in Cardiovascular Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Treatment of supraventricular arrhythmias in critical care patients with sepsis",
+      "guid": "10.3389/fcvm.2026.1836476#full",
+      "file": "episodes/2026-12-24-10-3389-fcvm-2026-1836476.mp3",
+      "bytes": 16817524,
+      "seconds": 4198.812,
+      "published": "Thu, 24 Dec 2026 17:54:57 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13230053.1/PMC13230053.1.xml",
+      "full_text": true,
+      "note": ""
     }
   ],
   "needs_pdf": [
     {
       "doi": "10.1177/08850666261466238",
       "title": "Acute Severe Asthma in the Intensive Care Unit: From Bronchodilators to Extracorporeal Membrane Oxygenation",
-      "journal": "Journal of Intensive Care Medicine"
+      "journal": "Journal of Intensive Care Medicine",
+      "issue": 1
     },
     {
       "doi": "10.1016/j.jcrc.2026.155803",
       "title": "Redefining blood pressure targets in refractory septic shock",
-      "journal": "Journal of Critical Care"
+      "journal": "Journal of Critical Care",
+      "issue": 2
     },
     {
       "doi": "10.1016/j.jcrc.2026.155816",
       "title": "What every intensivist should know about pharmacology",
-      "journal": "Journal of Critical Care"
+      "journal": "Journal of Critical Care",
+      "issue": 3
     },
     {
       "doi": "10.1016/j.chstcc.2026.100333",
       "title": "Optimizing Airway Management With Point-of-Care Ultrasound",
-      "journal": "CHEST Critical Care"
+      "journal": "CHEST Critical Care",
+      "issue": 4
     },
     {
       "doi": "10.1016/j.ejim.2024.10.030",
       "title": "Practical management of severe acute pancreatitis",
-      "journal": "European Journal of Internal Medicine"
+      "journal": "European Journal of Internal Medicine",
+      "issue": 5
     },
     {
       "doi": "10.1016/j.athoracsur.2026.10.022",
       "title": "Pharmacologic Prevention of Cardiac Surgery-Associated Acute Kidney Injury",
-      "journal": "The Annals of Thoracic Surgery"
+      "journal": "The Annals of Thoracic Surgery",
+      "issue": 6
     }
   ]
 }
