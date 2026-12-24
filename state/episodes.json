@@ -32,6 +32,23 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13883256.1/PMC13883256.1.xml",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1016/j.jacc.2025.06.048",
+      "title": "Effect of ECMO Flow Variations on Pulmonary Capillary Wedge Pressure in Patients With Cardiogenic Shock",
+      "authors": "Ouriel Saura, Guillaume H\u00e9kimian, Gr\u00e9goire Del Marmol et al.",
+      "journal": "JACC",
+      "year": "2025",
+      "kind": "extra",
+      "episode_title": "Effect of ECMO Flow Variations on Pulmonary Capillary Wedge Pressure in Patients With Cardiogenic Shock",
+      "guid": "10.1016/j.jacc.2025.06.048#full",
+      "file": "episodes/2026-12-24-10-1016-j-jacc-2025-06-048.mp3",
+      "bytes": 9291885,
+      "seconds": 2322.912,
+      "published": "Thu, 24 Dec 2026 00:37:25 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": ""
     }
   ]
 }
