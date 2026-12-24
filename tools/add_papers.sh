@@ -11,7 +11,7 @@ rm -rf site && git clone -q --depth 1 --branch gh-pages "$remote" site || mkdir 
 rm -rf site/.git
 export POTD_PUBLIC_BASE_URL=${POTD_PUBLIC_BASE_URL:-https://$owner.github.io/$repo}
 export POTD_TTS=${POTD_TTS:-piper}
-python3 potd_podcast.py add "$@"
+if [ "${1:-}" = "--backfill" ]; then python3 potd_podcast.py run --backfill "$2"; else python3 potd_podcast.py add "$@"; fi
 (
   cd site && touch .nojekyll && git init -q -b gh-pages
   git add -A && git -c user.name=potd-bot -c user.email=potd-bot@users.noreply.github.com commit -qm "Episodes $(date -u +%F)"
