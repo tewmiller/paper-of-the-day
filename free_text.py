@@ -230,7 +230,7 @@ STOP_HEADINGS = re.compile(
     r"^(references|bibliography|acknowledg|declaration|conflicts? of interest|competing interest|"
     r"funding|author contribution|orcid|supplementa|data availability|ethic|mcqs?|appendix|"
     r"abbreviations|disclosures?|correspondence|single best answer|multiple choice|self.assessment|"
-    r"further reading|learning objectives|additional information|peer review|publisher|"
+    r"further reading|learning objectives|additional information|peer review|publisher|ai statement|use of (generative )?ai|"
     r"rights and permissions|open access|cite this)", re.I)
 HARD_STOP = re.compile(r"^(single best answer|multiple choice|mcqs?\b|self.assessment|suggested reading|further reading)", re.I)
 REFERENCE = re.compile(r"^\d{1,3}\.\s+(\S.*(\(\d{4}\)|\b(19|20)\d{2}\s*;|et al\.)|[A-Z][\w'’-]+,?\s+[A-Z]{1,3}\b[.,])")
@@ -262,7 +262,7 @@ def layout_pdf_script(pdf_path: str, title: str, journal: str) -> str:
             continue
         heading = line.startswith("#")
         text = re.sub(r"[#*_`]+", "", line).strip()
-        text = re.sub(r"\s+", " ", text)
+        text = re.sub(r"\s+", " ", text.replace("\ufffd", "")).strip()
         if not text:
             continue
         if re.sub(r"\d+", "#", text.lower()) in repeated:
