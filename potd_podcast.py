@@ -363,7 +363,10 @@ def abstract_script(meta: dict) -> str:
 # ------------------------------------------------------------------- 4. speech
 
 PIPER_VOICE = os.environ.get("POTD_PIPER_VOICE", "en_US-ryan-high")
-TTS_ENGINE = os.environ.get("POTD_TTS", "piper")  # piper | edge | auto (edge, then piper)
+TTS_ENGINE = os.environ.get("POTD_TTS", "kokoro")  # kokoro | piper | edge | auto (edge, then piper)
+KOKORO_VOICE = os.environ.get("POTD_KOKORO_VOICE", "af_heart")
+KOKORO_FILES = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+_kokoro = None
 
 
 def _chunks(text: str, size: int = 3000) -> list[str]:
@@ -428,6 +431,38 @@ def _piper_model() -> Path:
     return cache / f"{PIPER_VOICE}.onnx"
 
 
+def _kokoro_wav(text: str, td: Path) -> Path:
+    """Kokoro-82M, an open voice model that runs offline on the machine itself.
+    The full-precision model is used: the int8 one is several times slower on CPU."""
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        cache = Path(os.environ.get("POTD_VOICE_CACHE", Path.home() / ".cache" / "potd-voices"))
+        cache.mkdir(parents=True, exist_ok=True)
+        for name in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+            f = cache / name
+            if not f.exists():
+                print(f"  downloading {name}")
+                r = session.get(KOKORO_FILES + name, timeout=600)
+                r.raise_for_status()
+                f.write_bytes(r.content)
+        _kokoro = Kokoro(str(cache / "kokoro-v1.0.onnx"), str(cache / "voices-v1.0.bin"))
+    import numpy as np
+    import soundfile as sf
+    audio, sr = [], 24000
+    pause = None
+    for par in (p.strip() for p in text.split("\n")):
+        if not par:
+            continue
+        samples, sr = _kokoro.create(par, voice=KOKORO_VOICE, speed=1.0, lang="en-us")
+        if pause is None:
+            pause = np.zeros(int(sr * 0.45), dtype=samples.dtype)  # between paragraphs
+        audio += [samples, pause]
+    wav = td / "kokoro.wav"
+    sf.write(str(wav), np.concatenate(audio) if audio else np.zeros(sr, dtype="float32"), sr)
+    return wav
+
+
 def _piper_parts(text: str, td: Path) -> list[Path]:
     """Piper offline neural voice: runs on the machine itself, always available."""
     model = _piper_model()
@@ -454,13 +489,23 @@ def tts(text: str, out_mp3: Path, voice: str = VOICE) -> float:
                 print(f"  edge voice unavailable ({e}); using the offline Piper voice")
         marks: list[tuple[float, str]] = []
         if parts is None:
-            # One Piper run per section, so chapter start times are exact.
+            # Each section is voiced on its own, so chapter start times are exact.
             from chapters import sections
             parts, t = [], 0.0
+            engine = "kokoro" if TTS_ENGINE == "kokoro" else "piper"
             for i, (title, body) in enumerate(sections(text)):
                 sd = td / f"s{i:03d}"
                 sd.mkdir()
-                wav = _piper_parts(body, sd)[0]
+                wav = None
+                if engine == "kokoro":
+                    try:
+                        wav = _kokoro_wav(body, sd)
+                    except Exception as e:
+                        # Fall back to Piper for the rest of the episode.
+                        print(f"  kokoro voice failed ({str(e)[:200]}); using the Piper voice")
+                        engine = "piper"
+                if wav is None:
+                    wav = _piper_parts(body, sd)[0]
                 marks.append((t, title))
                 t += _wav_seconds(wav)
                 parts.append(wav)
