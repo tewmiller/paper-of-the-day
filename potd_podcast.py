@@ -110,6 +110,11 @@ def crossref_meta(doi: str) -> dict:
         meta["year"] = str(parts[0][0])
         if m.get("abstract"):
             meta["abstract"] = re.sub(r"<[^>]+>", " ", m["abstract"]).strip()
+        # Full-text links the publisher registered (open-access journals often
+        # list their PDF here, e.g. on their own OJS site).
+        meta["links"] = [l["URL"] for l in m.get("link", [])
+                         if l.get("content-type") in ("application/pdf", "unspecified")
+                         and l.get("intended-application") != "similarity-checking"]
     except Exception as e:  # metadata is nice-to-have
         print(f"crossref lookup failed: {e}", file=sys.stderr)
     return meta
@@ -220,7 +225,7 @@ def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) 
                 print(f"  jats download failed: {e}")
         if "jats" not in meta:
             # Free-to-read PMC papers outside the open-access dataset.
-            for attempt in range(3):
+            for attempt in range(1):
                 try:
                     x = session.get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML",
                                     timeout=60)
@@ -231,8 +236,22 @@ def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) 
                     print(f"  europe pmc full text: HTTP {x.status_code}")
                 except Exception as e:
                     print(f"  europe pmc full text failed: {e}")
-                time.sleep(10)
+        if "jats" not in meta:
+            # The PMC article page itself, for papers that are free to read there.
+            try:
+                x = session.get(f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/", timeout=60)
+                if x.ok and "main-article-body" in x.text:
+                    from free_text import pmc_html_script
+                    script = pmc_html_script(x.text, meta["title"], meta.get("journal", ""))
+                    if len(script.split()) > 800:
+                        meta["html_script"] = script
+                        meta["html_url"] = x.url
+                else:
+                    print(f"  pmc article page: HTTP {x.status_code}")
+            except Exception as e:
+                print(f"  pmc article page failed: {e}")
         candidates.append(f"https://europepmc.org/articles/{pmcid}?pdf=render")
+    candidates += meta.get("links", [])
     for u in (hit.get("fullTextUrlList") or {}).get("fullTextUrl", []):
         if u.get("documentStyle") == "pdf" and u.get("availabilityCode") in ("OA", "F"):
             candidates.append(u["url"])
@@ -619,6 +638,8 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
         from free_text import jats_script
         script = jats_script(meta["jats"])
         source = meta.get("jats_url", source)
+    elif meta.get("html_script") and not forced_pdf:
+        script, source = meta["html_script"], meta["html_url"]
     elif pdf and os.environ.get("ANTHROPIC_API_KEY"):
         script = make_script(pdf, meta)
         src_words = pdf_word_count(pdf)

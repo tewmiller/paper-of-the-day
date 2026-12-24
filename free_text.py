@@ -334,3 +334,39 @@ def layout_pdf_script(pdf_path: str, title: str, journal: str) -> str:
             merged.append(para)
     head = [f"{title}."] + ([f"{journal}."] if journal else [])
     return "\n\n".join(head + merged + ["End of paper."])
+
+
+def pmc_html_script(html: str, title: str, journal: str) -> str:
+    """Narration from a PubMed Central article web page. Used for papers that
+    are free to read in PMC but outside its open-access download set."""
+    import lxml.html
+    doc = lxml.html.fromstring(html)
+    body = doc.xpath('//section[contains(@class,"main-article-body")]')
+    if not body:
+        raise ValueError("no article body on the page")
+    body = body[0]
+    drop = ('.//figure | .//section[contains(concat(" ",@class," ")," tw ")] | .//table'
+            ' | .//section[contains(@class,"ref-list")] | .//section[contains(@class,"back")]'
+            ' | .//*[contains(@class,"caption")] | .//sup | .//a[starts-with(@href,"#B")]'
+            ' | .//a[starts-with(@href,"#R")] | .//section[contains(@class,"kwd-group")]'
+            ' | .//section[contains(@class,"fn-group")] | .//section[contains(@class,"suppmat")]')
+    for el in body.xpath(drop):
+        el.drop_tree()
+    out = [f"{title}.", f"{journal}." if journal else ""]
+    for el in body.iter("h2", "h3", "h4", "p", "li"):
+        if el.tag == "p" and el.getparent() is not None and el.getparent().tag == "li":
+            continue
+        text = re.sub(r"\s+", " ", el.text_content()).strip()
+        text = re.sub(r"\(\s*[,;–-]*\s*\)|\[\s*[,;–-]*\s*\]", "", text)
+        text = re.sub(r"\s+([.,;:])", r"\1", text).strip()
+        if not text:
+            continue
+        if el.tag in ("h2", "h3", "h4"):
+            if STOP_HEADINGS.match(text) or re.match(r"(author )?biograph|contributor information|associated data", text, re.I):
+                break
+            text = text.rstrip(".") + "."
+            if text.isupper():
+                text = text.capitalize()
+        out.append(speakable(text))
+    out.append("End of paper.")
+    return "\n\n".join(t for t in out if t)
