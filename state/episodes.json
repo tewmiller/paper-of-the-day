@@ -83,6 +83,113 @@
       "source": "your upload (jics.pdf)",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.5492/wjccm.126025",
+      "title": "Pleural diseases in the intensive care unit: A narrative review",
+      "authors": "Ananta Subedi, Dhruv M Shah, Sujith V Cherian",
+      "journal": "World Journal of Critical Care Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Pleural diseases in the intensive care unit: A narrative review",
+      "guid": "10.5492/wjccm.126025#full",
+      "file": "episodes/2026-12-24-10-5492-wjccm-126025.mp3",
+      "bytes": 10573293,
+      "seconds": 2643.264,
+      "published": "Thu, 24 Dec 2026 01:18:34 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13882760.1/PMC13882760.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1186/s13054-026-06015-8",
+      "title": "Measuring and managing pulmonary edema in ARDS: a narrative review",
+      "authors": "Job R. Schippers, Harm Jan Bogaard, Jurjan Aman",
+      "journal": "Critical Care",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Measuring and managing pulmonary edema in ARDS: a narrative review",
+      "guid": "10.1186/s13054-026-06015-8#full",
+      "file": "episodes/2026-12-24-10-1186-s13054-026-06015-8.mp3",
+      "bytes": 10762125,
+      "seconds": 2690.472,
+      "published": "Thu, 24 Dec 2026 01:34:15 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13185402.1/PMC13185402.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1007/s00068-026-03392-1",
+      "title": "Prehospital thoracic decompression: needle, finger, and tube techniques through a military operational decision lens",
+      "authors": "Seth Makin, Sean Logan, Alexander Martin-Bates",
+      "journal": "European Journal of Trauma and Emergency Surgery",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Prehospital thoracic decompression: needle, finger, and tube techniques through a military operational decision lens",
+      "guid": "10.1007/s00068-026-03392-1#full",
+      "file": "episodes/2026-12-24-10-1007-s00068-026-03392-1.mp3",
+      "bytes": 11185101,
+      "seconds": 2796.216,
+      "published": "Thu, 24 Dec 2026 01:44:44 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13844968.1/PMC13844968.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1016/j.jinf.2025.106675",
+      "title": "Early diagnosis and treatment of leptospirosis: Optimizing clinical outcomes",
+      "authors": "Umaporn Limothai, Nattachai Srisawat, David A. Haake",
+      "journal": "Journal of Infection",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Early diagnosis and treatment of leptospirosis: Optimizing clinical outcomes",
+      "guid": "10.1016/j.jinf.2025.106675#full",
+      "file": "episodes/2026-12-24-10-1016-j-jinf-2025-106675.mp3",
+      "bytes": 13251309,
+      "seconds": 3312.768,
+      "published": "Thu, 24 Dec 2026 01:56:50 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12978856.1/PMC12978856.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1177/08850666251317467",
+      "title": "Muscle Dysfunction and Physical Recovery After Critical Illness",
+      "authors": "Matthew F. Mart, Joshua I. Gordon, Felipe Gonz\u00e1lez-Seguel et al.",
+      "journal": "Journal of Intensive Care Medicine",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Muscle Dysfunction and Physical Recovery After Critical Illness",
+      "guid": "10.1177/08850666251317467#full",
+      "file": "episodes/2026-12-24-10-1177-08850666251317467.mp3",
+      "bytes": 13119981,
+      "seconds": 3279.936,
+      "published": "Thu, 24 Dec 2026 02:08:25 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12852493.2/PMC12852493.2.xml",
+      "full_text": true,
+      "note": ""
+    }
+  ],
+  "needs_pdf": [
+    {
+      "doi": "10.1128/cmr.00162-23",
+      "title": "Bacterial and fungal infections in persons who inject drugs",
+      "journal": "Clinical Microbiology Reviews"
+    },
+    {
+      "doi": "10.62838/jccm-2026-0073",
+      "title": "Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision",
+      "journal": "Journal of Critical Care Medicine"
+    },
+    {
+      "doi": "10.1177/08850666261466238",
+      "title": "Acute Severe Asthma in the Intensive Care Unit: From Bronchodilators to Extracorporeal Membrane Oxygenation",
+      "journal": "Journal of Intensive Care Medicine"
+    },
+    {
+      "doi": "10.1016/j.jcrc.2026.155803",
+      "title": "Redefining blood pressure targets in refractory septic shock",
+      "journal": "Journal of Critical Care"
     }
   ]
 }
