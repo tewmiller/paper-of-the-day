@@ -218,6 +218,20 @@ def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) 
                     meta["jats_url"] = url
             except Exception as e:
                 print(f"  jats download failed: {e}")
+        if "jats" not in meta:
+            # Free-to-read PMC papers outside the open-access dataset.
+            for attempt in range(3):
+                try:
+                    x = session.get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML",
+                                    timeout=60)
+                    if x.ok and b"<article" in x.content[:5000]:
+                        meta["jats"] = x.content
+                        meta["jats_url"] = f"Europe PMC {pmcid}"
+                        break
+                    print(f"  europe pmc full text: HTTP {x.status_code}")
+                except Exception as e:
+                    print(f"  europe pmc full text failed: {e}")
+                time.sleep(10)
         candidates.append(f"https://europepmc.org/articles/{pmcid}?pdf=render")
     for u in (hit.get("fullTextUrlList") or {}).get("fullTextUrl", []):
         if u.get("documentStyle") == "pdf" and u.get("availabilityCode") in ("OA", "F"):
