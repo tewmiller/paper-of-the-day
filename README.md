@@ -60,11 +60,15 @@ Set the secrets `POTD_S3_BUCKET`, `POTD_S3_ENDPOINT`, `POTD_S3_ACCESS_KEY_ID`,
 the repository private. Episodes then go to the bucket and Pages is not used.
 
 ## Paywalled papers
-Upload the PDF to the `inbox/` folder of this repository (on github.com:
+No abstract-only episodes are made. When a Paper of the Day has no openly
+available full text, the run opens a GitHub issue titled "PDF needed: ..."
+(GitHub notifies you, by email with default settings) and the paper waits
+in `state/episodes.json` under `needs_pdf`. Send the PDF to Claude, or
+upload the PDF to the `inbox/` folder of this repository (on github.com:
 open `inbox`, **Add file > Upload files**, commit). That starts a run right
 away. A PDF named with the DOI suffix (`/` replaced by `_`, e.g.
 `j.jcrc.2026.155803.pdf`) goes to that paper; any other name goes to the
-most recent abstract-only episode. Used PDFs are deleted from the
+most recent paper waiting for a PDF. The issue closes once the episode is made. Used PDFs are deleted from the
 folder, but they stay in the repository's history, and with Pages hosting the
 repository and its episodes are public. Only upload papers you are free to
 share, or switch to private hosting first.

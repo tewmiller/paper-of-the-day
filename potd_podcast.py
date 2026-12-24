@@ -553,6 +553,48 @@ def pdf_identity(pdf: bytes) -> tuple[str | None, str]:
     return doi, re.sub(r"\s+", " ", title).strip() or "Uploaded paper"
 
 
+class NeedsPDF(Exception):
+    def __init__(self, meta: dict):
+        super().__init__("no openly available full text")
+        self.meta = meta
+
+
+def note_needs_pdf(state: dict, meta: dict) -> None:
+    need = state.setdefault("needs_pdf", [])
+    if not any(n["doi"] == meta["doi"] for n in need):
+        need.append({"doi": meta["doi"], "title": meta["title"], "journal": meta.get("journal", "")})
+        print(f"  needs a PDF: {meta['title']} (https://doi.org/{meta['doi']})")
+
+
+def github_issues(state: dict) -> None:
+    """On GitHub Actions, open an issue for each paper that needs a PDF (GitHub
+    notifies the repo owner), and close it once the episode exists."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return
+    api = f"https://api.github.com/repos/{repo}/issues"
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    for n in state.get("needs_pdf", []):
+        if n.get("issue"):
+            continue
+        body = (f"Today's Paper of the Day has no openly available full text, so no episode was made.\n\n"
+                f"**{n['title']}**  \n{n['journal']}  \nhttps://doi.org/{n['doi']}\n\n"
+                "Send the PDF to Claude in your Critical Care Reviews project, or upload it to `inbox/` "
+                "in this repo (that folder is public). The episode is made and this issue closes when it arrives.")
+        try:
+            r = requests.post(api, headers=h, timeout=30,
+                              json={"title": f"PDF needed: {n['title']}"[:250], "body": body})
+            r.raise_for_status()
+            n["issue"] = r.json()["number"]
+        except Exception as e:
+            print(f"  could not open issue: {e}", file=sys.stderr)
+    for num in state.pop("issues_to_close", []):
+        try:
+            requests.patch(f"{api}/{num}", headers=h, timeout=30, json={"state": "closed"})
+        except Exception:
+            pass
+
+
 def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
                  forced_pdf: Path | None = None, kind: str = "daily",
                  script_text: str | None = None) -> dict:
@@ -599,12 +641,18 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
             head = f"{meta['title']}.\n\n" + (f"{meta['journal']}.\n\n" if meta["journal"] else "")
             script = head + pdf_script(pdf)
     else:
-        script = abstract_script(meta)
-        full = False
+        # No abstract-only episodes: ask for the full document instead.
+        raise NeedsPDF(meta)
     return _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind)
 
 
 def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind) -> dict:
+    need = state.get("needs_pdf", [])
+    for n in [n for n in need if n["doi"] == key]:
+        need.remove(n)
+        kind = "daily"  # a missed Paper of the Day, now with its full text
+        if n.get("issue"):
+            state.setdefault("issues_to_close", []).append(n["issue"])
     slug = re.sub(r"[^a-z0-9]+", "-", key.lower())[:80].strip("-")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     fname = f"episodes/{stamp}-{slug}{'' if full else '-abstract'}.mp3"
@@ -697,10 +745,8 @@ def run(args) -> None:
         todo = [(norm_doi(args.doi), None)]
     else:
         # PDFs you uploaded: matched by DOI, otherwise given to the most recent
-        # abstract-only episodes, newest first.
-        abstract_only = sorted((e for e in state["episodes"] if not e["full_text"]),
-                               key=lambda e: email.utils.parsedate_to_datetime(e["published"]),
-                               reverse=True)
+        # papers that are waiting for a PDF, newest first.
+        abstract_only = list(reversed(state.get("needs_pdf", [])))
         for e in list(abstract_only):
             p = inbox_pdf(e["doi"])
             if p:
@@ -724,6 +770,8 @@ def run(args) -> None:
         try:
             make_episode(doi, state, pub, workdir, pdf_path,
                          kind="extra" if args.doi else "daily")
+        except NeedsPDF as e:
+            note_needs_pdf(state, e.meta)
         except Exception as e:
             print(f"FAILED {doi}: {e}", file=sys.stderr)
             if args.doi:
@@ -732,6 +780,7 @@ def run(args) -> None:
         publish_feed(state, pub, workdir)  # each finished episode goes out right away
 
     prune(state, pub)
+    github_issues(state)
     save_state(state)
 
     publish_feed(state, pub, workdir)
