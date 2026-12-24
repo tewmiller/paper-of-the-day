@@ -230,7 +230,8 @@ STOP_HEADINGS = re.compile(
     r"^(references|bibliography|acknowledg|declaration|conflicts? of interest|competing interest|"
     r"funding|author contribution|orcid|supplementa|data availability|ethic|mcqs?|appendix|"
     r"abbreviations|disclosures?|correspondence|single best answer|multiple choice|self.assessment|"
-    r"further reading|learning objectives|additional information|peer review|publisher|ai statement|use of (generative )?ai|"
+    r"further reading|learning objectives|additional information|peer review|publisher|ai statement|use of (generative )?ai|authors?['’]? contributions?|artificial intelligence|"
+    r"\w*\s*(disclosure|dsiclosure)|"
     r"rights and permissions|open access|cite this)", re.I)
 HARD_STOP = re.compile(r"^(single best answer|multiple choice|mcqs?\b|self.assessment|suggested reading|further reading)", re.I)
 REFERENCE = re.compile(r"^\d{1,3}\.\s+(\S.*(\(\d{4}\)|\b(19|20)\d{2}\s*;|et al\.)|[A-Z][\w'’-]+,?\s+[A-Z]{1,3}\b[.,])")
@@ -262,7 +263,11 @@ def layout_pdf_script(pdf_path: str, title: str, journal: str) -> str:
             continue
         heading = line.startswith("#")
         text = re.sub(r"[#*_`]+", "", line).strip()
-        text = re.sub(r"\s+", " ", text.replace("\ufffd", "")).strip()
+        text = re.sub(r"\s+", " ", re.sub(r"</?mark>", "", text.replace("\ufffd", ""))).strip()
+        if line.lstrip().startswith("#") and re.search(r"[a-z][A-Z]|^[A-Za-z] [a-z]|\b[b-z] [a-z]", text):
+            # Small-caps headings come out as "I ntroductIon": rejoin and fix case.
+            text = re.sub(r"\b([b-z]) (?=[a-z])", r"\1", re.sub(r"\b([A-Z]) (?=[A-Za-z])", r"\1", text)).lower()
+            text = text[:1].upper() + text[1:]
         if not text:
             continue
         if re.sub(r"\d+", "#", text.lower()) in repeated:
@@ -316,6 +321,8 @@ def layout_pdf_script(pdf_path: str, title: str, journal: str) -> str:
         if in_ref and len(text) < 220 and (REF_TAIL.search(text) or not text.endswith(".")):
             continue  # continuation of a reference entry
         in_ref = False
+        if re.search(r"joint first|co-first|contributed equally|first co-authors", text, re.I):
+            continue
         if CAPTION.match(text) or BACK_MATTER.search(text) or re.fullmatch(r"\(?(19|20)\d{2}\)?\.?", text):
             continue
         if re.match(r"^\d+\s?[A-Z]", text) and re.search(
