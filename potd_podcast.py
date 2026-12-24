@@ -603,7 +603,7 @@ def show_notes(ep: dict) -> str:
 
 
 def build_feed(state: dict, pub: Publisher) -> str:
-    title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
+    title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day")
     items = []
     for ep in sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]), reverse=True):
         desc = show_notes(ep)
