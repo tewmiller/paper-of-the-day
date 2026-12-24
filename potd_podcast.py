@@ -577,7 +577,7 @@ class Publisher:
 def build_feed(state: dict, pub: Publisher) -> str:
     title = os.environ.get("POTD_FEED_TITLE", "Critical Care Paper of the Day (read aloud)")
     items = []
-    for ep in sorted(state["episodes"], key=lambda e: e["published"], reverse=True):
+    for ep in sorted(state["episodes"], key=lambda e: email.utils.parsedate_to_datetime(e["published"]), reverse=True):
         desc = (f"{ep['title']}\n{ep['authors']}. {ep['journal']} {ep['year']}.\n"
                 f"https://doi.org/{ep['doi']}\nSource: {ep['source']}")
         if ep.get("note"):
