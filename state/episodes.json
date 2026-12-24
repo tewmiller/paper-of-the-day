@@ -127,9 +127,9 @@
       "kind": "daily",
       "episode_title": "Prehospital thoracic decompression: needle, finger, and tube techniques through a military operational decision lens",
       "guid": "10.1007/s00068-026-03392-1#full",
-      "file": "episodes/2026-12-24-10-1007-s00068-026-03392-1.mp3",
-      "bytes": 11199587,
-      "seconds": 2796.216,
+      "file": "episodes/2026-12-24-10-1007-s00068-026-03392-1-vkokoro.mp3",
+      "bytes": 12572126,
+      "seconds": 3139.008,
       "published": "Thu, 24 Dec 2026 01:44:44 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13844968.1/PMC13844968.1.xml",
       "full_text": true,
@@ -202,6 +202,57 @@
       "source": "your upload (jccm.pdf)",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.1186/s13613-025-01464-w",
+      "title": "Critical insights for intensivists on Guillain-Barr\u00e9 syndrome",
+      "authors": "Nicolas Weiss, Cl\u00e9mence Marois, Loic Le Guennec et al.",
+      "journal": "Annals of Intensive Care",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Critical insights for intensivists on Guillain-Barr\u00e9 syndrome",
+      "guid": "10.1186/s13613-025-01464-w#full",
+      "file": "episodes/2026-12-24-10-1186-s13613-025-01464-w.mp3",
+      "bytes": 11811951,
+      "seconds": 2949.216,
+      "published": "Thu, 24 Dec 2026 07:02:12 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12092332.1/PMC12092332.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1016/j.bja.2023.11.052",
+      "title": "Persistent inflammation, immunosuppression, and catabolism syndrome (PICS): a review of definitions, potential therapies, and research priorities",
+      "authors": "Karan R. Chadda, Zudin Puthucheary",
+      "journal": "British Journal of Anaesthesia",
+      "year": "2024",
+      "kind": "daily",
+      "episode_title": "Persistent inflammation, immunosuppression, and catabolism syndrome (PICS): a review of definitions, potential therapies, and research priorities",
+      "guid": "10.1016/j.bja.2023.11.052#full",
+      "file": "episodes/2026-12-24-10-1016-j-bja-2023-11-052.mp3",
+      "bytes": 10237871,
+      "seconds": 2556.168,
+      "published": "Thu, 24 Dec 2026 07:14:25 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10870139.1/PMC10870139.1.xml",
+      "full_text": true,
+      "note": ""
+    },
+    {
+      "doi": "10.1515/mr-2025-0039",
+      "title": "Gastrointestinal complications in intensive care",
+      "authors": "Liping Liu, Jiali Duan, Wangping He et al.",
+      "journal": "Medical Review",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Gastrointestinal complications in intensive care",
+      "guid": "10.1515/mr-2025-0039#full",
+      "file": "episodes/2026-12-24-10-1515-mr-2025-0039.mp3",
+      "bytes": 19401458,
+      "seconds": 4844.52,
+      "published": "Thu, 24 Dec 2026 07:37:40 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12752737.1/PMC12752737.1.xml",
+      "full_text": true,
+      "note": ""
     }
   ],
   "needs_pdf": [
@@ -214,6 +265,26 @@
       "doi": "10.1016/j.jcrc.2026.155803",
       "title": "Redefining blood pressure targets in refractory septic shock",
       "journal": "Journal of Critical Care"
+    },
+    {
+      "doi": "10.5005/jp-journals-10071-25303",
+      "title": "Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management",
+      "journal": "Indian Journal of Critical Care Medicine"
+    },
+    {
+      "doi": "10.1016/j.jcrc.2026.155816",
+      "title": "What every intensivist should know about pharmacology",
+      "journal": "Journal of Critical Care"
+    },
+    {
+      "doi": "10.1016/j.chstcc.2026.100333",
+      "title": "10.1016/j.chstcc.2026.100333",
+      "journal": ""
+    },
+    {
+      "doi": "10.1016/j.ejim.2024.10.030",
+      "title": "Practical management of severe acute pancreatitis",
+      "journal": "European Journal of Internal Medicine"
     }
   ]
 }
