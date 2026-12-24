@@ -92,6 +92,25 @@ def latest_potd_dois(limit: int = 7) -> list[str]:
     return found
 
 
+def license_from_urls(urls: list[str]) -> dict | None:
+    """{"name", "url"} for a Creative Commons licence among the given URLs."""
+    for u in urls:
+        m = re.search(r"creativecommons\.org/licenses/([a-z-]+)/(\d\.\d)", u, re.I)
+        if m:
+            return {"name": f"CC {m.group(1).upper()} {m.group(2)}",
+                    "url": f"https://creativecommons.org/licenses/{m.group(1).lower()}/{m.group(2)}/"}
+    return None
+
+
+def license_from_name(name: str | None) -> dict | None:
+    """Europe PMC style names such as "cc by-nc-nd"."""
+    m = re.fullmatch(r"cc[ -](by(?:-nc)?(?:-nd|-sa)?)", (name or "").strip(), re.I)
+    if not m:
+        return None
+    kind = m.group(1).lower()
+    return {"name": f"CC {kind.upper()} 4.0", "url": f"https://creativecommons.org/licenses/{kind}/4.0/"}
+
+
 def crossref_meta(doi: str) -> dict:
     meta = {"doi": doi, "title": doi, "authors": "", "journal": "", "year": ""}
     try:
@@ -110,6 +129,7 @@ def crossref_meta(doi: str) -> dict:
         meta["year"] = str(parts[0][0])
         if m.get("abstract"):
             meta["abstract"] = re.sub(r"<[^>]+>", " ", m["abstract"]).strip()
+        meta["license"] = license_from_urls([l.get("URL", "") for l in m.get("license", [])])
         # Full-text links the publisher registered (open-access journals often
         # list their PDF here, e.g. on their own OJS site).
         meta["links"] = [l["URL"] for l in m.get("link", [])
@@ -210,6 +230,8 @@ def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) 
         except Exception as e:
             print(f"  europe pmc lookup failed: {e}")
             time.sleep(5)
+    if not meta.get("license"):
+        meta["license"] = license_from_name(hit.get("license"))
     if hit.get("abstractText") and "abstract" not in meta:
         meta["abstract"] = re.sub(r"<[^>]+>", " ", hit["abstractText"]).strip()
     pmcid = pmcid or hit.get("pmcid")
@@ -594,6 +616,12 @@ def show_notes(ep: dict) -> str:
         parts.append(f"<p>{h(cite)}</p>")
     if doi:
         parts.append(f'<p>Original paper: <a href="{doi}">{doi}</a></p>')
+    lic = ep.get("license")
+    if lic and lic.get("url"):
+        parts.append(f'<p>Licence: <a href="{h(lic["url"])}">{h(lic["name"])}</a>. '
+                     "This reading leaves out figures, tables and references.</p>")
+    elif lic:
+        parts.append(f"<p>Licence: {h(lic['name'])}.</p>")
     if ep.get("kind", "daily") == "daily":
         parts.append(f'<p>Chosen as a <a href="{POTD_URL}">Critical Care Reviews Paper of the Day</a>.</p>')
     parts.append("<p>Read aloud in full by a computer voice. Figures, tables and references are "
@@ -783,6 +811,7 @@ def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, 
         "file": fname, "bytes": mp3.stat().st_size, "seconds": seconds,
         "published": email.utils.formatdate(usegmt=True),
         "source": source, "full_text": full, "note": note,
+        "license": meta.get("license"),
     }
     # A new episode replaces an earlier one for the same paper.
     for old in [e for e in state["episodes"] if e["doi"] == key]:
@@ -907,6 +936,14 @@ def cover_name() -> str:
     return f"cover-{hashlib.sha1(f.read_bytes()).hexdigest()[:8]}.jpg" if f.exists() else "cover.jpg"
 
 
+def lic_html(ep: dict) -> str:
+    from html import escape as h
+    lic = ep.get("license") or {}
+    if lic.get("url"):
+        return f'<a href="{h(lic["url"])}">{h(lic["name"])}</a> &middot; '
+    return "All rights reserved &middot; " if lic else ""
+
+
 def build_page(state: dict, pub: Publisher) -> str:
     """A web page for the feed: what it is, how to subscribe, and the papers."""
     from html import escape as h
@@ -919,7 +956,7 @@ def build_page(state: dict, pub: Publisher) -> str:
         link = f"https://doi.org/{ep['doi']}" if str(ep["doi"]).startswith("10.") else ""
         name = f'<a href="{link}">{h(ep["title"])}</a>' if link else h(ep["title"])
         rows.append(f"<li><b>{name}</b><br><small>{h(cite)} &middot; {when} &middot; "
-                    f"{int(ep['seconds'] // 60)} min &middot; <a href=\"{h(pub.url(ep['file']))}\">mp3</a></small></li>")
+                    f"{int(ep['seconds'] // 60)} min &middot; {lic_html(ep)}<a href=\"{h(pub.url(ep['file']))}\">mp3</a></small></li>")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{h(title)}</title>

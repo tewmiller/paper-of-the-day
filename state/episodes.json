@@ -14,7 +14,11 @@
       "published": "Wed, 23 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13894031.1/PMC13894031.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.1016/j.aicoj.2026.100212",
@@ -31,7 +35,11 @@
       "published": "Thu, 24 Dec 2026 00:08:41 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13883256.1/PMC13883256.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "doi": "10.1016/j.bjae.2024.08.003",
@@ -48,7 +56,10 @@
       "published": "Thu, 24 Dec 2026 01:01:05 GMT",
       "source": "your text",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "Crown Copyright 2024, published by Elsevier on behalf of the British Journal of Anaesthesia; not openly licensed"
+      }
     },
     {
       "doi": "10.1177/17511437261492557",
@@ -65,7 +76,10 @@
       "published": "Thu, 24 Dec 2026 01:08:09 GMT",
       "source": "your upload (jics.pdf)",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "\u00a9 The Intensive Care Society 2026; not openly licensed"
+      }
     },
     {
       "doi": "10.5492/wjccm.126025",
@@ -82,7 +96,11 @@
       "published": "Sun, 13 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13882760.1/PMC13882760.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
     },
     {
       "doi": "10.1186/s13054-026-06015-8",
@@ -99,7 +117,11 @@
       "published": "Wed, 16 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13185402.1/PMC13185402.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.1007/s00068-026-03392-1",
@@ -116,7 +138,11 @@
       "published": "Sun, 20 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13844968.1/PMC13844968.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "doi": "10.1016/j.jinf.2025.106675",
@@ -133,7 +159,11 @@
       "published": "Mon, 21 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12978856.1/PMC12978856.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "doi": "10.1177/08850666251317467",
@@ -150,7 +180,11 @@
       "published": "Tue, 22 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12852493.2/PMC12852493.2.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
     },
     {
       "doi": "10.1128/cmr.00162-23",
@@ -167,7 +201,10 @@
       "published": "Tue, 15 Dec 2026 10:30:00 GMT",
       "source": "your text",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "\u00a9 American Society for Microbiology; free to read in PubMed Central, not openly licensed"
+      }
     },
     {
       "doi": "10.62838/jccm-2026-0073",
@@ -184,7 +221,11 @@
       "published": "Thu, 17 Dec 2026 10:30:00 GMT",
       "source": "your upload (jccm.pdf)",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "doi": "10.1186/s13613-025-01464-w",
@@ -201,7 +242,11 @@
       "published": "Tue, 01 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12092332.1/PMC12092332.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.1016/j.bja.2023.11.052",
@@ -218,7 +263,11 @@
       "published": "Thu, 03 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10870139.1/PMC10870139.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.1515/mr-2025-0039",
@@ -235,7 +284,11 @@
       "published": "Wed, 09 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12752737.1/PMC12752737.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.21037/atm-2026-0148",
@@ -252,7 +305,11 @@
       "published": "Thu, 10 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13735897.1/PMC13735897.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.1016/j.aicoj.2026.100064",
@@ -269,7 +326,11 @@
       "published": "Fri, 11 Dec 2026 10:30:00 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13122231.1/PMC13122231.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     },
     {
       "doi": "10.5005/jp-journals-10071-25303",
@@ -286,7 +347,11 @@
       "published": "Wed, 02 Dec 2026 10:30:00 GMT",
       "source": "your upload (ijccm.pdf)",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
     },
     {
       "doi": "10.3389/fcvm.2026.1836476",
@@ -303,7 +368,11 @@
       "published": "Thu, 24 Dec 2026 17:54:57 GMT",
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13230053.1/PMC13230053.1.xml",
       "full_text": true,
-      "note": ""
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     }
   ],
   "needs_pdf": [
