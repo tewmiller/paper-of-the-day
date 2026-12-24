@@ -253,6 +253,23 @@
       "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12752737.1/PMC12752737.1.xml",
       "full_text": true,
       "note": ""
+    },
+    {
+      "doi": "10.21037/atm-2026-0148",
+      "title": "Physiological implications of tracheostomy in critical care\u2014a narrative review",
+      "authors": "Aisling McMahon, Massimo Muraccini, Aoife Walsh et al.",
+      "journal": "Annals of Translational Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Physiological implications of tracheostomy in critical care\u2014a narrative review",
+      "guid": "10.21037/atm-2026-0148#full",
+      "file": "episodes/2026-12-24-10-21037-atm-2026-0148.mp3",
+      "bytes": 10557443,
+      "seconds": 2636.016,
+      "published": "Thu, 24 Dec 2026 09:00:50 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13735897.1/PMC13735897.1.xml",
+      "full_text": true,
+      "note": ""
     }
   ],
   "needs_pdf": [
