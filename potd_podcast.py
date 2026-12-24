@@ -554,7 +554,15 @@ def pdf_identity(pdf: bytes) -> tuple[str | None, str]:
 
 
 def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
-                 forced_pdf: Path | None = None, kind: str = "daily") -> dict:
+                 forced_pdf: Path | None = None, kind: str = "daily",
+                 script_text: str | None = None) -> dict:
+    if script_text is not None:
+        # A narration you prepared yourself (e.g. transcribed from screenshots).
+        first = script_text.strip().split("\n", 1)[0].rstrip(".")
+        meta = crossref_meta(doi) if doi else {"doi": None, "title": first, "authors": "",
+                                               "journal": "", "year": ""}
+        key = doi or "text-" + hashlib.sha1(script_text.encode()).hexdigest()[:10]
+        return _finish_episode(key, meta, script_text, "your text", True, "", state, pub, workdir, kind)
     if doi:
         meta = crossref_meta(doi)
     else:
@@ -583,6 +591,10 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
     else:
         script = abstract_script(meta)
         full = False
+    return _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind)
+
+
+def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind) -> dict:
     slug = re.sub(r"[^a-z0-9]+", "-", key.lower())[:80].strip("-")
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     fname = f"episodes/{stamp}-{slug}{'' if full else '-abstract'}.mp3"
@@ -632,7 +644,10 @@ def add(args) -> None:
     for item in args.items:
         try:
             path = Path(item)
-            if path.exists():
+            if path.exists() and path.suffix.lower() == ".txt":
+                make_episode(norm_doi(args.doi) if args.doi else None, state, pub, workdir,
+                             kind="extra", script_text=path.read_text())
+            elif path.exists():
                 pdf = path.read_bytes()
                 if not is_pdf(pdf):
                     raise RuntimeError(f"{item} is not a PDF")
@@ -724,6 +739,7 @@ def main() -> None:
     r.add_argument("--doi")
     a = sub.add_parser("add", help="episodes for your own papers: PDF files, DOIs or links")
     a.add_argument("items", nargs="+")
+    a.add_argument("--doi", help="DOI for a .txt narration you supply")
     s = sub.add_parser("script")
     s.add_argument("--pdf", required=True)
     s.add_argument("--out", required=True)
