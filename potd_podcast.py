@@ -47,8 +47,8 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chr
 
 MODEL = os.environ.get("POTD_MODEL", "claude-opus-5-5")
 VOICE = os.environ.get("POTD_VOICE", "en-US-AndrewMultilingualNeural")
-KEEP_EPISODES = int(os.environ.get("POTD_KEEP_EPISODES", "20"))
-KEEP_EXTRAS = int(os.environ.get("POTD_KEEP_EXTRAS", "40"))
+KEEP_EPISODES = int(os.environ.get("POTD_KEEP_EPISODES", "40"))
+KEEP_EXTRAS = int(os.environ.get("POTD_KEEP_EXTRAS", "25"))
 CONTACT_EMAIL = os.environ.get("POTD_CONTACT_EMAIL") or "potd-podcast@example.com"
 
 session = requests.Session()

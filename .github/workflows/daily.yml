@@ -54,7 +54,7 @@ jobs:
         if: env.POTD_S3_BUCKET == ''
         run: |
           echo "POTD_PUBLIC_BASE_URL=${{ secrets.POTD_PUBLIC_BASE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}" >> "$GITHUB_ENV"
-          echo "POTD_KEEP_EPISODES=${{ vars.POTD_KEEP_EPISODES || '20' }}" >> "$GITHUB_ENV"
+          echo "POTD_KEEP_EPISODES=${{ vars.POTD_KEEP_EPISODES || '40' }}" >> "$GITHUB_ENV"
           # Start from the episodes already published.
           git clone --depth 1 --branch gh-pages "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" site \
             || mkdir -p site
