@@ -452,8 +452,18 @@ def tts(text: str, out_mp3: Path, voice: str = VOICE) -> float:
                 if TTS_ENGINE == "edge":
                     raise
                 print(f"  edge voice unavailable ({e}); using the offline Piper voice")
+        marks: list[tuple[float, str]] = []
         if parts is None:
-            parts = _piper_parts(text, td)
+            # One Piper run per section, so chapter start times are exact.
+            from chapters import sections
+            parts, t = [], 0.0
+            for i, (title, body) in enumerate(sections(text)):
+                sd = td / f"s{i:03d}"
+                sd.mkdir()
+                wav = _piper_parts(body, sd)[0]
+                marks.append((t, title))
+                t += _wav_seconds(wav)
+                parts.append(wav)
         listfile = td / "list.txt"
         listfile.write_text("".join(f"file '{p}'\n" for p in parts))
         out_mp3.parent.mkdir(parents=True, exist_ok=True)
@@ -461,10 +471,19 @@ def tts(text: str, out_mp3: Path, voice: str = VOICE) -> float:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
                         "-i", str(listfile), "-ac", "1", "-ar", "24000", "-b:a", "32k", str(out_mp3)],
                        check=True)
-    dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                          "-of", "default=nw=1:nk=1", str(out_mp3)],
-                         capture_output=True, text=True, check=True).stdout.strip()
-    return float(dur)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                "-of", "default=nw=1:nk=1", str(out_mp3)],
+                               capture_output=True, text=True, check=True).stdout.strip())
+    if len(marks) > 1:
+        from chapters import write_chapters
+        write_chapters(out_mp3, marks, dur)
+    return dur
+
+
+def _wav_seconds(path: Path) -> float:
+    import wave
+    with wave.open(str(path)) as w:
+        return w.getnframes() / w.getframerate()
 
 
 # ------------------------------------------------------------------ 5. publish
