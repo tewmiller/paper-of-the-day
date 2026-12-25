@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Critical Care Paper of the Day</title>
+    <link>https://criticalcarereviews.com/latest-evidence/paper-of-the-day</link>
+    <description>The critical care Paper of the Day picked by Critical Care Reviews (criticalcarereviews.com), plus a few extra papers, read aloud in full: the title, the journal and the whole manuscript text. Figures, tables, author lists and references are left out. Each episode credits the authors and links to the original paper, which remains the authoritative version. This is an unofficial listening feed, not affiliated with Critical Care Reviews, the authors or the publishers. The voice is computer generated, so check doses and numbers against the paper.</description>
+    <language>en</language>
+    <image><url>https://tewmiller.github.io/paper-of-the-day/cover-00974493.jpg</url><title>Critical Care Paper of the Day</title><link>https://criticalcarereviews.com/latest-evidence/paper-of-the-day</link></image>
+    <itunes:image href="https://tewmiller.github.io/paper-of-the-day/cover-00974493.jpg"/>
+    <itunes:summary>The critical care Paper of the Day picked by Critical Care Reviews (criticalcarereviews.com), plus a few extra papers, read aloud in full: the title, the journal and the whole manuscript text. Figures, tables, author lists and references are left out. Each episode credits the authors and links to the original paper, which remains the authoritative version. This is an unofficial listening feed, not affiliated with Critical Care Reviews, the authors or the publishers. The voice is computer generated, so check doses and numbers against the paper.</itunes:summary>
+    <itunes:category text="Science"><itunes:category text="Medicine"/></itunes:category>
+    <lastBuildDate>Fri, 25 Dec 2026 17:17:53 GMT</lastBuildDate>
+    <itunes:block>Yes</itunes:block>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:author>Critical Care Paper of the Day</itunes:author>
+    <item>
+      <title>Treatment of supraventricular arrhythmias in critical care patients with sepsis</title>
+      <description>&lt;p&gt;&lt;b&gt;Treatment of supraventricular arrhythmias in critical care patients with sepsis&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Tomas Tencer, Petr Waldauf, Martin Balik, Frontiers in Cardiovascular Medicine, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.3389/fcvm.2026.1836476"&gt;https://doi.org/10.3389/fcvm.2026.1836476&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by/4.0/"&gt;CC BY 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.3389/fcvm.2026.1836476</link>
+      <guid isPermaLink="false">10.3389/fcvm.2026.1836476#full</guid>
+      <pubDate>Thu, 24 Dec 2026 17:54:57 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-3389-fcvm-2026-1836476.mp3" length="16817524" type="audio/mpeg"/>
+      <itunes:duration>4198</itunes:duration>
+    </item>
+    <item>
+      <title>JICS Education: Cardiogenic Shock</title>
+      <description>&lt;p&gt;&lt;b&gt;JICS Education: Cardiogenic Shock&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Luke Flower, Peter Sherren, Marlies Ostermann et al., Journal of the Intensive Care Society, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1177/17511437261492557"&gt;https://doi.org/10.1177/17511437261492557&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: © The Intensive Care Society 2026; not openly licensed.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1177/17511437261492557</link>
+      <guid isPermaLink="false">10.1177/17511437261492557#full-heart</guid>
+      <pubDate>Thu, 24 Dec 2026 01:08:09 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1177-17511437261492557-vkokoro.mp3" length="8218423" type="audio/mpeg"/>
+      <itunes:duration>2051</itunes:duration>
+    </item>
+    <item>
+      <title>Pulmonary artery catheterisation</title>
+      <description>&lt;p&gt;&lt;b&gt;Pulmonary artery catheterisation&lt;/b&gt;&lt;/p&gt;&lt;p&gt;N. Gilbert-Kawai, R. Chen, S. Patel, BJA Education, 2024&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1016/j.bjae.2024.08.003"&gt;https://doi.org/10.1016/j.bjae.2024.08.003&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: Crown Copyright 2024, published by Elsevier on behalf of the British Journal of Anaesthesia; not openly licensed.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1016/j.bjae.2024.08.003</link>
+      <guid isPermaLink="false">10.1016/j.bjae.2024.08.003#full-heart</guid>
+      <pubDate>Thu, 24 Dec 2026 01:01:05 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1016-j-bjae-2024-08-003-vkokoro.mp3" length="9018616" type="audio/mpeg"/>
+      <itunes:duration>2251</itunes:duration>
+    </item>
+    <item>
+      <title>Hemodynamics during veno-arterial ECMO: from physiology to clinical practice</title>
+      <description>&lt;p&gt;&lt;b&gt;Hemodynamics during veno-arterial ECMO: from physiology to clinical practice&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Marine Amiot, Guillaume Franchineau, Jean-Rémi Lavillegrand et al., Annals of Intensive Care, 2027&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1016/j.aicoj.2026.100212"&gt;https://doi.org/10.1016/j.aicoj.2026.100212&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by/4.0/"&gt;CC BY 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1016/j.aicoj.2026.100212</link>
+      <guid isPermaLink="false">10.1016/j.aicoj.2026.100212#full-heart</guid>
+      <pubDate>Thu, 24 Dec 2026 00:08:41 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1016-j-aicoj-2026-100212-vkokoro.mp3" length="8234700" type="audio/mpeg"/>
+      <itunes:duration>2055</itunes:duration>
+    </item>
+    <item>
+      <title>Acute Cholangitis: Optimal Antibiotic and Non‐Antibiotic Management in 2026</title>
+      <description>&lt;p&gt;&lt;b&gt;Acute Cholangitis: Optimal Antibiotic and Non‐Antibiotic Management in 2026&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Jean Grimaldi, Tacien Petithomme, Mathieu Pioche, United European Gastroenterology Journal, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1002/ueg2.70308"&gt;https://doi.org/10.1002/ueg2.70308&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1002/ueg2.70308</link>
+      <guid isPermaLink="false">10.1002/ueg2.70308#full-heart</guid>
+      <pubDate>Wed, 23 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-23-10-1002-ueg2-70308-vkokoro.mp3" length="6864005" type="audio/mpeg"/>
+      <itunes:duration>1713</itunes:duration>
+    </item>
+    <item>
+      <title>Muscle Dysfunction and Physical Recovery After Critical Illness</title>
+      <description>&lt;p&gt;&lt;b&gt;Muscle Dysfunction and Physical Recovery After Critical Illness&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Matthew F. Mart, Joshua I. Gordon, Felipe González-Seguel et al., Journal of Intensive Care Medicine, 2025&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1177/08850666251317467"&gt;https://doi.org/10.1177/08850666251317467&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc/4.0/"&gt;CC BY-NC 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1177/08850666251317467</link>
+      <guid isPermaLink="false">10.1177/08850666251317467#full-heart</guid>
+      <pubDate>Tue, 22 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1177-08850666251317467-vkokoro.mp3" length="14834289" type="audio/mpeg"/>
+      <itunes:duration>3703</itunes:duration>
+    </item>
+    <item>
+      <title>Early diagnosis and treatment of leptospirosis: Optimizing clinical outcomes</title>
+      <description>&lt;p&gt;&lt;b&gt;Early diagnosis and treatment of leptospirosis: Optimizing clinical outcomes&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Umaporn Limothai, Nattachai Srisawat, David A. Haake, Journal of Infection, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1016/j.jinf.2025.106675"&gt;https://doi.org/10.1016/j.jinf.2025.106675&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by/4.0/"&gt;CC BY 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1016/j.jinf.2025.106675</link>
+      <guid isPermaLink="false">10.1016/j.jinf.2025.106675#full-heart</guid>
+      <pubDate>Mon, 21 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1016-j-jinf-2025-106675-vkokoro.mp3" length="14710540" type="audio/mpeg"/>
+      <itunes:duration>3673</itunes:duration>
+    </item>
+    <item>
+      <title>Prehospital thoracic decompression: needle, finger, and tube techniques through a military operational decision lens</title>
+      <description>&lt;p&gt;&lt;b&gt;Prehospital thoracic decompression: needle, finger, and tube techniques through a military operational decision lens&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Seth Makin, Sean Logan, Alexander Martin-Bates, European Journal of Trauma and Emergency Surgery, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1007/s00068-026-03392-1"&gt;https://doi.org/10.1007/s00068-026-03392-1&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by/4.0/"&gt;CC BY 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1007/s00068-026-03392-1</link>
+      <guid isPermaLink="false">10.1007/s00068-026-03392-1#full-heart</guid>
+      <pubDate>Sun, 20 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1007-s00068-026-03392-1-vkokoro.mp3" length="12572126" type="audio/mpeg"/>
+      <itunes:duration>3139</itunes:duration>
+    </item>
+    <item>
+      <title>Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision</title>
+      <description>&lt;p&gt;&lt;b&gt;Traumatic Brain Injury Care: The Road from Guidelines to Physiological Precision&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Daniel Agustín Godoy, Jorge Luís Paranhos, Juan Antonio Llompart-Pou et al., Journal of Critical Care Medicine, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.62838/jccm-2026-0073"&gt;https://doi.org/10.62838/jccm-2026-0073&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by/4.0/"&gt;CC BY 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.62838/jccm-2026-0073</link>
+      <guid isPermaLink="false">10.62838/jccm-2026-0073#full-heart</guid>
+      <pubDate>Thu, 17 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-62838-jccm-2026-0073-vkokoro.mp3" length="13661561" type="audio/mpeg"/>
+      <itunes:duration>3411</itunes:duration>
+    </item>
+    <item>
+      <title>Measuring and managing pulmonary edema in ARDS: a narrative review</title>
+      <description>&lt;p&gt;&lt;b&gt;Measuring and managing pulmonary edema in ARDS: a narrative review&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Job R. Schippers, Harm Jan Bogaard, Jurjan Aman, Critical Care, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1186/s13054-026-06015-8"&gt;https://doi.org/10.1186/s13054-026-06015-8&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1186/s13054-026-06015-8</link>
+      <guid isPermaLink="false">10.1186/s13054-026-06015-8#full-heart</guid>
+      <pubDate>Wed, 16 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1186-s13054-026-06015-8-vkokoro.mp3" length="12158471" type="audio/mpeg"/>
+      <itunes:duration>3035</itunes:duration>
+    </item>
+    <item>
+      <title>Bacterial and fungal infections in persons who inject drugs</title>
+      <description>&lt;p&gt;&lt;b&gt;Bacterial and fungal infections in persons who inject drugs&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Jeffrey Masters, David Goodman-Meza, Danielle Russell et al., Clinical Microbiology Reviews, 2025&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1128/cmr.00162-23"&gt;https://doi.org/10.1128/cmr.00162-23&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: © American Society for Microbiology; free to read in PubMed Central, not openly licensed.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1128/cmr.00162-23</link>
+      <guid isPermaLink="false">10.1128/cmr.00162-23#full-heart</guid>
+      <pubDate>Tue, 15 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1128-cmr-00162-23-vkokoro.mp3" length="28671446" type="audio/mpeg"/>
+      <itunes:duration>7159</itunes:duration>
+    </item>
+    <item>
+      <title>Pleural diseases in the intensive care unit: A narrative review</title>
+      <description>&lt;p&gt;&lt;b&gt;Pleural diseases in the intensive care unit: A narrative review&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Ananta Subedi, Dhruv M Shah, Sujith V Cherian, World Journal of Critical Care Medicine, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.5492/wjccm.126025"&gt;https://doi.org/10.5492/wjccm.126025&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc/4.0/"&gt;CC BY-NC 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.5492/wjccm.126025</link>
+      <guid isPermaLink="false">10.5492/wjccm.126025#full-heart</guid>
+      <pubDate>Sun, 13 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-5492-wjccm-126025-vkokoro.mp3" length="11918114" type="audio/mpeg"/>
+      <itunes:duration>2975</itunes:duration>
+    </item>
+    <item>
+      <title>Brain neurovascular unit biomarkers: a hypothesis-driven paradigm to advance understanding of post-cardiac arrest cerebral injury</title>
+      <description>&lt;p&gt;&lt;b&gt;Brain neurovascular unit biomarkers: a hypothesis-driven paradigm to advance understanding of post-cardiac arrest cerebral injury&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Mathieu Bellal, Suzanne Goursaud, Marina Rubio et al., Annals of Intensive Care, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1016/j.aicoj.2026.100064"&gt;https://doi.org/10.1016/j.aicoj.2026.100064&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1016/j.aicoj.2026.100064</link>
+      <guid isPermaLink="false">10.1016/j.aicoj.2026.100064#full</guid>
+      <pubDate>Fri, 11 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1016-j-aicoj-2026-100064.mp3" length="7893192" type="audio/mpeg"/>
+      <itunes:duration>1970</itunes:duration>
+    </item>
+    <item>
+      <title>Physiological implications of tracheostomy in critical care—a narrative review</title>
+      <description>&lt;p&gt;&lt;b&gt;Physiological implications of tracheostomy in critical care—a narrative review&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Aisling McMahon, Massimo Muraccini, Aoife Walsh et al., Annals of Translational Medicine, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.21037/atm-2026-0148"&gt;https://doi.org/10.21037/atm-2026-0148&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.21037/atm-2026-0148</link>
+      <guid isPermaLink="false">10.21037/atm-2026-0148#full</guid>
+      <pubDate>Thu, 10 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-21037-atm-2026-0148.mp3" length="10557443" type="audio/mpeg"/>
+      <itunes:duration>2636</itunes:duration>
+    </item>
+    <item>
+      <title>Gastrointestinal complications in intensive care</title>
+      <description>&lt;p&gt;&lt;b&gt;Gastrointestinal complications in intensive care&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Liping Liu, Jiali Duan, Wangping He et al., Medical Review, 2025&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1515/mr-2025-0039"&gt;https://doi.org/10.1515/mr-2025-0039&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1515/mr-2025-0039</link>
+      <guid isPermaLink="false">10.1515/mr-2025-0039#full</guid>
+      <pubDate>Wed, 09 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1515-mr-2025-0039.mp3" length="19401458" type="audio/mpeg"/>
+      <itunes:duration>4844</itunes:duration>
+    </item>
+    <item>
+      <title>Persistent inflammation, immunosuppression, and catabolism syndrome (PICS): a review of definitions, potential therapies, and research priorities</title>
+      <description>&lt;p&gt;&lt;b&gt;Persistent inflammation, immunosuppression, and catabolism syndrome (PICS): a review of definitions, potential therapies, and research priorities&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Karan R. Chadda, Zudin Puthucheary, British Journal of Anaesthesia, 2024&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1016/j.bja.2023.11.052"&gt;https://doi.org/10.1016/j.bja.2023.11.052&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1016/j.bja.2023.11.052</link>
+      <guid isPermaLink="false">10.1016/j.bja.2023.11.052#full</guid>
+      <pubDate>Thu, 03 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1016-j-bja-2023-11-052.mp3" length="10237871" type="audio/mpeg"/>
+      <itunes:duration>2556</itunes:duration>
+    </item>
+    <item>
+      <title>Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management</title>
+      <description>&lt;p&gt;&lt;b&gt;Physiologically Difficult Airway in Critical Illness: A Narrative Review on Evidence-based Approach to Airway Management&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Duaa A Faruqi, Noor Alhamdan, Azn Faruqi et al., Indian Journal of Critical Care Medicine, 2026&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.5005/jp-journals-10071-25303"&gt;https://doi.org/10.5005/jp-journals-10071-25303&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc/4.0/"&gt;CC BY-NC 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.5005/jp-journals-10071-25303</link>
+      <guid isPermaLink="false">10.5005/jp-journals-10071-25303#full</guid>
+      <pubDate>Wed, 02 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-5005-jp-journals-10071-25303.mp3" length="12042927" type="audio/mpeg"/>
+      <itunes:duration>3006</itunes:duration>
+    </item>
+    <item>
+      <title>Critical insights for intensivists on Guillain-Barré syndrome</title>
+      <description>&lt;p&gt;&lt;b&gt;Critical insights for intensivists on Guillain-Barré syndrome&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Nicolas Weiss, Clémence Marois, Loic Le Guennec et al., Annals of Intensive Care, 2025&lt;/p&gt;&lt;p&gt;Original paper: &lt;a href="https://doi.org/10.1186/s13613-025-01464-w"&gt;https://doi.org/10.1186/s13613-025-01464-w&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Licence: &lt;a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"&gt;CC BY-NC-ND 4.0&lt;/a&gt;. This reading leaves out figures, tables and references.&lt;/p&gt;&lt;p&gt;Chosen as a &lt;a href="https://criticalcarereviews.com/latest-evidence/paper-of-the-day"&gt;Critical Care Reviews Paper of the Day&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Read aloud in full by a computer voice. Figures, tables and references are left out, and the chapters follow the paper's sections. All rights in the paper stay with its authors and publisher.&lt;/p&gt;</description>
+      <link>https://doi.org/10.1186/s13613-025-01464-w</link>
+      <guid isPermaLink="false">10.1186/s13613-025-01464-w#full</guid>
+      <pubDate>Tue, 01 Dec 2026 10:30:00 GMT</pubDate>
+      <enclosure url="https://tewmiller.github.io/paper-of-the-day/episodes/2026-12-24-10-1186-s13613-025-01464-w.mp3" length="11811951" type="audio/mpeg"/>
+      <itunes:duration>2949</itunes:duration>
+    </item>
+  </channel>
+</rss>
