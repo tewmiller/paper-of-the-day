@@ -73,6 +73,14 @@ folder, but they stay in the repository's history, and with Pages hosting the
 repository and its episodes are public. Only upload papers you are free to
 share, or switch to private hosting first.
 
+## Papers without an open licence
+Only Creative Commons papers go on this public feed. Any other paper is voiced
+but held back, and the daily job adds it to a separate private feed when two
+repository secrets are set: `PRIVATE_FEED_REPO` (owner/name of the private
+feed's repository) and `PRIVATE_FEED_TOKEN` (a fine-grained token with Contents
+read and write on that repository only). Without them the papers are listed
+under `private` in `state/episodes.json` and are not published anywhere.
+
 ## Adding your own papers
 `tools/add_papers.sh` makes extra episodes for any papers, from a computer with
 push access: `tools/add_papers.sh paper.pdf 10.1177/1751143726149 https://...`.

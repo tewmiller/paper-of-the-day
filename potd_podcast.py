@@ -29,6 +29,7 @@ import hashlib
 import html
 import json
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -817,6 +818,31 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
     return _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind)
 
 
+PRIVATE_ROUTING = os.environ.get("POTD_PRIVATE_ROUTING", "1") != "0"
+
+
+def is_open(lic: dict | None) -> bool:
+    """Only Creative Commons papers go on the public feed."""
+    return bool(lic and "creativecommons.org" in (lic.get("url") or ""))
+
+
+def _hold_private(key, meta, mp3, seconds, state, workdir) -> dict:
+    """A paper without an open licence: never published here. Its audio and
+    details wait in build/private/ for tools/send_private.sh, which adds them to
+    your private feed (its address is kept out of this public repository)."""
+    out = workdir / "private"
+    out.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "-", key.lower())[:80].strip("-")
+    shutil.copyfile(mp3, out / f"{slug}.mp3")
+    info = {"doi": key if str(key).startswith("10.") else "", "title": meta["title"],
+            "authors": meta.get("authors", ""), "journal": meta.get("journal", ""),
+            "year": str(meta.get("year") or "")}
+    (out / f"{slug}.json").write_text(json.dumps(info, ensure_ascii=False))
+    state.setdefault("private", []).append({"doi": key, "title": meta["title"], "sent": False})
+    print(f"  not openly licensed: kept off the public feed and held for the private feed ({seconds / 60:.0f} min)")
+    return {}
+
+
 def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind) -> dict:
     need = state.get("needs_pdf", [])
     for n in [n for n in need if n["doi"] == key]:
@@ -831,6 +857,8 @@ def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, 
     (workdir / "scripts" / f"{slug}.txt").write_text(script)
     mp3 = workdir / fname
     seconds = tts(script, mp3)
+    if PRIVATE_ROUTING and not is_open(meta.get("license")):
+        return _hold_private(key, meta, mp3, seconds, state, workdir)
     pub.put(fname, mp3, "audio/mpeg")
     ep = {
         "doi": key, "title": meta["title"], "authors": meta["authors"],
@@ -911,6 +939,7 @@ def run(args) -> None:
     pub = Publisher()
     workdir = ROOT / "build"
     done = {e["doi"]: e for e in state["episodes"]}
+    done.update({p["doi"]: p for p in state.get("private", [])})
 
     todo: list[tuple[str, Path | None]] = []
     if args.doi:

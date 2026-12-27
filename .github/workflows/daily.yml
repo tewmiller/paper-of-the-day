@@ -76,6 +76,20 @@ jobs:
             python potd_podcast.py run
           fi
 
+      - name: Send papers without an open licence to the private feed
+        if: always() && hashFiles('build/private/*.json') != ''
+        env:
+          PRIVATE_FEED_TOKEN: ${{ secrets.PRIVATE_FEED_TOKEN }}
+          PRIVATE_FEED_REPO: ${{ secrets.PRIVATE_FEED_REPO }}
+        run: |
+          if [ -z "$PRIVATE_FEED_TOKEN" ] || [ -z "$PRIVATE_FEED_REPO" ]; then
+            echo "No private feed set up: these papers are held (see state/episodes.json, private)."
+            exit 0
+          fi
+          git clone -q --depth 1 "https://x-access-token:${PRIVATE_FEED_TOKEN}@github.com/${PRIVATE_FEED_REPO}.git" ../private >/dev/null 2>&1
+          python tools/send_private.py ../private
+          rm -rf ../private
+
       - name: Publish to GitHub Pages
         if: always() && env.POTD_S3_BUCKET == '' && hashFiles('site/feed.xml') != ''
         run: |
