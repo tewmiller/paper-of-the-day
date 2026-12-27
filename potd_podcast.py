@@ -818,6 +818,8 @@ def make_episode(doi: str | None, state: dict, pub: Publisher, workdir: Path,
     return _finish_episode(key, meta, script, source, full, note, state, pub, workdir, kind)
 
 
+# Set by `add --license` when the publisher's metadata leaves the licence out.
+LICENSE_OVERRIDE: str | None = None
 PRIVATE_ROUTING = os.environ.get("POTD_PRIVATE_ROUTING", "1") != "0"
 
 
@@ -857,6 +859,8 @@ def _finish_episode(key, meta, script, source, full, note, state, pub, workdir, 
     (workdir / "scripts" / f"{slug}.txt").write_text(script)
     mp3 = workdir / fname
     seconds = tts(script, mp3)
+    if LICENSE_OVERRIDE:
+        meta["license"] = license_from_urls([LICENSE_OVERRIDE]) or {"name": LICENSE_OVERRIDE}
     if PRIVATE_ROUTING and not is_open(meta.get("license")):
         return _hold_private(key, meta, mp3, seconds, state, workdir)
     pub.put(fname, mp3, "audio/mpeg")
@@ -1061,6 +1065,7 @@ def main() -> None:
     a = sub.add_parser("add", help="episodes for your own papers: PDF files, DOIs or links")
     a.add_argument("items", nargs="+")
     a.add_argument("--doi", help="DOI for a .txt narration you supply")
+    a.add_argument("--license", help="the paper's Creative Commons licence URL, if its metadata lacks one")
     s = sub.add_parser("script")
     s.add_argument("--pdf", required=True)
     s.add_argument("--out", required=True)
@@ -1072,6 +1077,8 @@ def main() -> None:
     if args.cmd == "run":
         run(args)
     elif args.cmd == "add":
+        global LICENSE_OVERRIDE
+        LICENSE_OVERRIDE = args.license
         add(args)
     elif args.cmd == "script":
         Path(args.out).write_text(make_script(Path(args.pdf).read_bytes(), {}))
