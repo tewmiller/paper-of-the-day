@@ -373,6 +373,46 @@
         "name": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
       }
+    },
+    {
+      "doi": "10.1016/s2352-4642(25)00060-4",
+      "title": "Management of severe acute pulmonary haemorrhage in children",
+      "authors": "Alexander I Gipsman, Lauren M C Grant, Joseph C Piccione et al.",
+      "journal": "The Lancet Child &amp; Adolescent Health",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Management of severe acute pulmonary haemorrhage in children",
+      "guid": "10.1016/s2352-4642(25)00060-4#full",
+      "file": "episodes/2026-12-27-10-1016-s2352-4642-25-00060-4.mp3",
+      "bytes": 9254605,
+      "seconds": 2310.72,
+      "published": "Fri, 25 Dec 2026 10:30:00 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12885617.1/PMC12885617.1.xml",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "Free to read in PubMed Central (author manuscript); not openly licensed"
+      }
+    },
+    {
+      "doi": "10.1097/ccm.0000000000007327",
+      "title": "The Microbiome in Critical Illness",
+      "authors": "Nathan J. Klingensmith, Jennifer M. Leonard, Patricia Martinez-Quinones et al.",
+      "journal": "Critical Care Medicine",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "The Microbiome in Critical Illness",
+      "guid": "10.1097/ccm.0000000000007327#full",
+      "file": "episodes/2026-12-27-10-1097-ccm-0000000000007327.mp3",
+      "bytes": 7928943,
+      "seconds": 1979.544,
+      "published": "Sat, 26 Dec 2026 10:30:00 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13817592.1/PMC13817592.1.xml",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "Free to read in PubMed Central (author manuscript); not openly licensed"
+      }
     }
   ],
   "needs_pdf": [
