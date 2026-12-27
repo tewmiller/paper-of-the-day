@@ -76,13 +76,29 @@ def norm_doi(doi: str) -> str:
 
 # --------------------------------------------------------------- 1. find the paper
 
+def pmcid_to_doi(pmcid: str) -> str | None:
+    try:
+        r = session.get("https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/",
+                        params={"ids": pmcid, "format": "json", "tool": "potd-podcast"}, timeout=30)
+        doi = (r.json().get("records") or [{}])[0].get("doi")
+        return norm_doi(doi) if doi else None
+    except Exception as e:
+        print(f"  could not find the DOI for {pmcid}: {e}")
+        return None
+
+
 def latest_potd_dois(limit: int = 7) -> list[str]:
-    """DOIs on the Paper of the Day page, newest first."""
+    """DOIs on the Paper of the Day page, newest first. A paper may be linked by
+    its DOI or straight to PubMed Central; PMC links are turned into DOIs."""
     r = session.get(POTD_URL, timeout=60)
     r.raise_for_status()
+    link = re.compile(r'href="(https?://(?:dx\.)?doi\.org/[^"]+|https?://(?:pmc\.ncbi\.nlm\.nih\.gov|www\.ncbi\.nlm\.nih\.gov/pmc)/articles/(PMC\d+)[^"]*)"', re.I)
     found: list[str] = []
-    for m in re.finditer(r'href="(https?://(?:dx\.)?doi\.org/[^"]+)"', r.text, flags=re.I):
-        d = norm_doi(html.unescape(m.group(1)))
+    for m in link.finditer(r.text):
+        d = pmcid_to_doi(m.group(2)) if m.group(2) else norm_doi(html.unescape(m.group(1)))
+        if not d:
+            print(f"  skipped a paper with no DOI: {m.group(1)}")
+            continue
         if d not in found:
             found.append(d)
         if len(found) >= limit:
@@ -99,6 +115,17 @@ def license_from_urls(urls: list[str]) -> dict | None:
         if m:
             return {"name": f"CC {m.group(1).upper()} {m.group(2)}",
                     "url": f"https://creativecommons.org/licenses/{m.group(1).lower()}/{m.group(2)}/"}
+    return None
+
+
+def jats_license(xml: bytes) -> dict | None:
+    """Licence stated in PMC full text: Creative Commons, or free to read only."""
+    x = xml.decode("utf-8", "replace")
+    cc = license_from_urls(re.findall(r'href="([^"]*creativecommons[^"]*)"', x))
+    if cc:
+        return cc
+    if re.search(r"<license", x) or 'manuscript' in x[:5000].lower():
+        return {"name": "Free to read in PubMed Central (author manuscript); not openly licensed"}
     return None
 
 
@@ -243,6 +270,8 @@ def find_full_text(doi: str | None, meta: dict, forced_pdf: Path | None = None) 
                 if x.ok and b"<article" in x.content[:5000]:
                     meta["jats"] = x.content
                     meta["jats_url"] = url
+                    if not meta.get("license"):
+                        meta["license"] = jats_license(x.content)
             except Exception as e:
                 print(f"  jats download failed: {e}")
         if "jats" not in meta:
@@ -903,7 +932,9 @@ def run(args) -> None:
         recent = latest_potd_dois(limit=max(7, args.backfill or 0))
         if args.backfill:
             recent = recent[:args.backfill]
-        new = [d for d in recent if d not in done]
+        # Papers already waiting for a PDF don't use up the catch-up slots.
+        waiting = {n["doi"] for n in state.get("needs_pdf", [])}
+        new = [d for d in recent if d not in done and d not in waiting]
         catch_up = args.backfill or (3 if state["episodes"] else 1)  # first run: just today's paper
         todo += [(d, None) for d in reversed(new[:catch_up])]
 
