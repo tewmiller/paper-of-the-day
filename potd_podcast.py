@@ -483,6 +483,37 @@ def _piper_model() -> Path:
     return cache / f"{PIPER_VOICE}.onnx"
 
 
+# Words the voice gets wrong, with the sounds to use instead (IPA, US English).
+# Add to this list when Taylor hears another one.
+PRONUNCIATIONS = {
+    "hypoxemia": "hˌaɪpɑːksˈiːmiə", "hypoxaemia": "hˌaɪpɑːksˈiːmiə",
+    "hypoxemias": "hˌaɪpɑːksˈiːmiəz", "hypoxaemias": "hˌaɪpɑːksˈiːmiəz",
+    "hypoxemic": "hˌaɪpɑːksˈiːmɪk", "hypoxaemic": "hˌaɪpɑːksˈiːmɪk",
+    "hypoxic": "haɪpˈɑːksɪk",
+    "hyperemia": "hˌaɪpɚɹˈiːmiə", "hyperaemia": "hˌaɪpɚɹˈiːmiə",
+}
+_PRON_RE = re.compile(r"\b(" + "|".join(sorted(PRONUNCIATIONS, key=len, reverse=True)) + r")\b", re.I)
+
+
+def _kokoro_phonemes(par: str) -> str | None:
+    """Phonemes for a paragraph with fixed words, or None when it has none."""
+    if not _PRON_RE.search(par):
+        return None
+    from kokoro_onnx.tokenizer import Tokenizer
+    global _kokoro_tok
+    _kokoro_tok = _kokoro_tok or Tokenizer()
+    out = []
+    for i, piece in enumerate(_PRON_RE.split(par)):
+        if i % 2:
+            out.append(PRONUNCIATIONS[piece.lower()])
+        elif piece.strip():
+            out.append(_kokoro_tok.phonemize(piece.strip(), "en-us"))
+    return re.sub(r" ([,.;:!?])", r"\1", " ".join(out))
+
+
+_kokoro_tok = None
+
+
 def _kokoro_wav(text: str, td: Path) -> Path:
     """Kokoro-82M, an open voice model that runs offline on the machine itself.
     The full-precision model is used: the int8 one is several times slower on CPU."""
@@ -506,7 +537,11 @@ def _kokoro_wav(text: str, td: Path) -> Path:
     for par in (p.strip() for p in text.split("\n")):
         if not par:
             continue
-        samples, sr = _kokoro.create(par, voice=KOKORO_VOICE, speed=1.0, lang="en-us")
+        ph = _kokoro_phonemes(par)
+        if ph:
+            samples, sr = _kokoro.create(ph, voice=KOKORO_VOICE, speed=1.0, lang="en-us", is_phonemes=True)
+        else:
+            samples, sr = _kokoro.create(par, voice=KOKORO_VOICE, speed=1.0, lang="en-us")
         if pause is None:
             pause = np.zeros(int(sr * 0.45), dtype=samples.dtype)  # between paragraphs
         audio += [samples, pause]
