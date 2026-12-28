@@ -434,6 +434,27 @@
         "name": "CC BY-NC 4.0",
         "url": "https://creativecommons.org/licenses/by-nc/4.0/"
       }
+    },
+    {
+      "doi": "10.1016/j.chest.2026.12.012",
+      "title": "How I Do It: Point-of-Care Ultrasound During Cardiac Arrest",
+      "authors": "Michael Gottlieb, Kevin G. Buell, Abhaya Trivedi",
+      "journal": "CHEST",
+      "year": "2026",
+      "kind": "extra",
+      "episode_title": "How I Do It: Point-of-Care Ultrasound During Cardiac Arrest",
+      "guid": "10.1016/j.chest.2026.12.012#full",
+      "file": "episodes/2026-12-28-10-1016-j-chest-2026-12-012.mp3",
+      "bytes": 6102518,
+      "seconds": 1523.304,
+      "published": "Mon, 28 Dec 2026 00:14:45 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     }
   ],
   "needs_pdf": [
