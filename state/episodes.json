@@ -476,6 +476,27 @@
         "name": "CC BY-NC-ND 4.0",
         "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
       }
+    },
+    {
+      "doi": "10.1002/epi4.70146",
+      "title": "Status epilepticus: Updates on mechanisms and treatments",
+      "authors": "Suchitra Joshi, Jaideep Kapur",
+      "journal": "Epilepsia Open",
+      "year": "2025",
+      "kind": "daily",
+      "episode_title": "Status epilepticus: Updates on mechanisms and treatments",
+      "guid": "10.1002/epi4.70146#full",
+      "file": "episodes/2026-12-28-10-1002-epi4-70146.mp3",
+      "bytes": 11552407,
+      "seconds": 2884.273958,
+      "published": "Mon, 28 Dec 2026 21:17:13 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13394038.1/PMC13394038.1.xml",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     }
   ],
   "needs_pdf": [
