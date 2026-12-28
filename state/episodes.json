@@ -413,6 +413,27 @@
       "license": {
         "name": "Free to read in PubMed Central (author manuscript); not openly licensed"
       }
+    },
+    {
+      "doi": "10.3748/wjg.124008",
+      "title": "Management of colonic diverticular bleeding: A narrative review with literature search of current evidence and therapeutic strategies",
+      "authors": "Abdelwahap Elghezewi, Marwan Aljahani, Mustafa Ben Khayal",
+      "journal": "World Journal of Gastroenterology",
+      "year": "2026",
+      "kind": "extra",
+      "episode_title": "Management of colonic diverticular bleeding: A narrative review with literature search of current evidence and therapeutic strategies",
+      "guid": "10.3748/wjg.124008#full",
+      "file": "episodes/2026-12-27-10-3748-wjg-124008.mp3",
+      "bytes": 12264290,
+      "seconds": 3062.304,
+      "published": "Mon, 28 Dec 2026 00:08:10 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
     }
   ],
   "needs_pdf": [
