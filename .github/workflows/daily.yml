@@ -19,6 +19,7 @@ concurrency:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   episode:
@@ -92,6 +93,8 @@ jobs:
 
       - name: Publish to GitHub Pages
         if: always() && env.POTD_S3_BUCKET == '' && hashFiles('site/feed.xml') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd site
           touch .nojekyll
