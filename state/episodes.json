@@ -455,6 +455,27 @@
         "name": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
       }
+    },
+    {
+      "doi": "10.1186/s13054-026-06507-7",
+      "title": "Best practices to optimize outcomes with the use of micro-axial flow pumps in cardiogenic shock",
+      "authors": "Tim Balthazar, Luca Baldetti, Allan B\u00f6hm et al.",
+      "journal": "Critical Care",
+      "year": "2026",
+      "kind": "extra",
+      "episode_title": "Best practices to optimize outcomes with the use of micro-axial flow pumps in cardiogenic shock",
+      "guid": "10.1186/s13054-026-06507-7#full",
+      "file": "episodes/2026-12-28-10-1186-s13054-026-06507-7.mp3",
+      "bytes": 12526325,
+      "seconds": 3127.056,
+      "published": "Mon, 28 Dec 2026 19:10:43 GMT",
+      "source": "your text",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY-NC-ND 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      }
     }
   ],
   "needs_pdf": [
