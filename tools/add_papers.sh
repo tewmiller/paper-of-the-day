@@ -18,6 +18,7 @@ if [ -n "${PRIVATE_FEED_DIR:-}" ]; then python3 tools/send_private.py "$PRIVATE_
   git add -A && git -c user.name=potd-bot -c user.email=potd-bot@users.noreply.github.com commit -qm "Episodes $(date -u +%F)"
   git push -qf "$remote" gh-pages
 )
+tools/verify_pages.sh site "$remote" || true
 git add state
 git diff --cached --quiet || git -c user.name=potd-bot -c user.email=potd-bot@users.noreply.github.com commit -qm "Add papers $(date -u +%F)"
 git push -q

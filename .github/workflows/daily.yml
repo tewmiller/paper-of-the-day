@@ -102,6 +102,8 @@ jobs:
           git commit -qm "Episodes $(date -u +%F)"
           # One commit only, so old audio does not pile up in the repository.
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          cd ..
+          tools/verify_pages.sh site "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
 
       - name: Save state
         if: always()
