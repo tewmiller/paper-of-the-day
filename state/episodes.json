@@ -497,6 +497,27 @@
         "name": "CC BY-NC-ND 4.0",
         "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
       }
+    },
+    {
+      "doi": "10.3390/diagnostics16203339",
+      "title": "Combined Approach with Ultrasound and Pressure\u2013Volume Loops to Manage Mechanical Ventilation in Acute Hypoxemic Respiratory Failure",
+      "authors": "Javiera Aguilera Scarpati, Diana Adri\u00e3o, Pablo Mercado et al.",
+      "journal": "Diagnostics",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Combined Approach with Ultrasound and Pressure\u2013Volume Loops to Manage Mechanical Ventilation in Acute Hypoxemic Respiratory Failure",
+      "guid": "10.3390/diagnostics16203339#full",
+      "file": "episodes/2026-12-29-10-3390-diagnostics16203339.mp3",
+      "bytes": 10155996,
+      "seconds": 2536.042,
+      "published": "Tue, 29 Dec 2026 18:27:46 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13703581.1/PMC13703581.1.xml",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      }
     }
   ],
   "needs_pdf": [
