@@ -88,17 +88,50 @@ def pmcid_to_doi(pmcid: str) -> str | None:
         return None
 
 
+def doi_from_citation(text: str) -> str | None:
+    """DOI for a citation such as "Smith. Title. Journal 2026;16:3339", via Crossref.
+    Used when the Paper of the Day links to a publisher page instead of a DOI."""
+    import difflib
+    try:
+        r = session.get("https://api.crossref.org/works",
+                        params={"query.bibliographic": text, "rows": 3}, timeout=60)
+        r.raise_for_status()
+        items = r.json()["message"]["items"]
+    except Exception as e:
+        print(f"  crossref citation lookup failed: {e}")
+        return None
+    norm = lambda x: re.sub(r"[^a-z0-9]+", " ", html.unescape(x).lower()).strip()
+    cite = norm(text)
+    for it in items:
+        title = norm((it.get("title") or [""])[0])
+        if len(title) > 15 and (title in cite or difflib.SequenceMatcher(None, title, cite).find_longest_match(
+                0, len(title), 0, len(cite)).size >= 0.9 * len(title)):
+            return norm_doi(it["DOI"])
+    return None
+
+
 def latest_potd_dois(limit: int = 7) -> list[str]:
     """DOIs on the Paper of the Day page, newest first. A paper may be linked by
-    its DOI or straight to PubMed Central; PMC links are turned into DOIs."""
+    its DOI, straight to PubMed Central (turned into a DOI), or to the publisher's
+    page (the DOI is then looked up from the citation)."""
     r = session.get(POTD_URL, timeout=60)
     r.raise_for_status()
     link = re.compile(r'href="(https?://(?:dx\.)?doi\.org/[^"]+|https?://(?:pmc\.ncbi\.nlm\.nih\.gov|www\.ncbi\.nlm\.nih\.gov/pmc)/articles/(PMC\d+)[^"]*)"', re.I)
     found: list[str] = []
-    for m in link.finditer(r.text):
-        d = pmcid_to_doi(m.group(2)) if m.group(2) else norm_doi(html.unescape(m.group(1)))
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", r.text, re.S)
+    for row in rows or [r.text]:
+        m = link.search(row)
+        if m:
+            d = pmcid_to_doi(m.group(2)) if m.group(2) else norm_doi(html.unescape(m.group(1)))
+        elif rows and 'href="' in row:
+            cite = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", row))).strip()
+            cite = re.sub(r"^\d+(st|nd|rd|th)\s+\S+\s+", "", cite)  # day and topic columns
+            d = doi_from_citation(cite)
+            print(f"  publisher link; citation lookup gave {d}: {cite[:90]}")
+        else:
+            continue
         if not d:
-            print(f"  skipped a paper with no DOI: {m.group(1)}")
+            print(f"  skipped a paper with no DOI: {row[:120]}")
             continue
         if d not in found:
             found.append(d)
