@@ -491,7 +491,21 @@ PRONUNCIATIONS = {
     "hypoxemic": "hˌaɪpɑːksˈiːmɪk", "hypoxaemic": "hˌaɪpɑːksˈiːmɪk",
     "hypoxic": "haɪpˈɑːksɪk",
     "hyperemia": "hˌaɪpɚɹˈiːmiə", "hyperaemia": "hˌaɪpɚɹˈiːmiə",
+    "parenchyma": "pɚɹˈɛŋkɪmə", "parenchymal": "pɚɹˈɛŋkɪməl",
+    "atelectasis": "ˌætəlˈɛktəsɪs", "atelectases": "ˌætəlˈɛktəsiːz",
+    "atelectatic": "ˌætəlɛktˈætɪk", "atelectrauma": "ˌætəlˈɛktɹɔːmə",
 }
+# Spelled-out readings, applied to the text first (case-sensitive).
+TEXT_FIXES = [
+    (re.compile(r"\bFXa\b"), "factor ten A"),
+    (re.compile(r"(?<![A-Za-z])Xa\b"), "ten A"),
+]
+
+
+def _apply_text_fixes(par: str) -> str:
+    for rx, said in TEXT_FIXES:
+        par = rx.sub(said, par)
+    return par
 _PRON_RE = re.compile(r"\b(" + "|".join(sorted(PRONUNCIATIONS, key=len, reverse=True)) + r")\b", re.I)
 
 
@@ -537,6 +551,7 @@ def _kokoro_wav(text: str, td: Path) -> Path:
     for par in (p.strip() for p in text.split("\n")):
         if not par:
             continue
+        par = _apply_text_fixes(par)
         ph = _kokoro_phonemes(par)
         if ph:
             samples, sr = _kokoro.create(ph, voice=KOKORO_VOICE, speed=1.0, lang="en-us", is_phonemes=True)

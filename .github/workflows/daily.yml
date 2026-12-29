@@ -3,7 +3,12 @@ name: Paper of the Day episode
 on:
   schedule:
     # 10:30 UTC daily (2:30 AM Pacific), after Critical Care Reviews posts the day's paper.
+    # GitHub often starts scheduled runs hours late, so try several times;
+    # a run with nothing new does nothing.
     - cron: "30 10 * * *"
+    - cron: "47 11 * * *"
+    - cron: "17 13 * * *"
+    - cron: "43 14 * * *"
   push:
     paths: ["inbox/*.pdf"]   # uploading a PDF makes a full episode right away
   workflow_dispatch:
@@ -97,6 +102,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd site
+          if curl -fsS -m 30 "$POTD_PUBLIC_BASE_URL/feed.xml?nocache=$RANDOM" | cmp -s - feed.xml; then
+            echo "Feed unchanged; nothing to publish."
+            exit 0
+          fi
           touch .nojekyll
           git init -q -b gh-pages
           git config user.name "potd-bot"
