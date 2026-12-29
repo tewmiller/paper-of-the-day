@@ -724,7 +724,9 @@ def build_feed(state: dict, pub: Publisher) -> str:
       <enclosure url="{escape(pub.url(ep['file']))}" length="{ep['bytes']}" type="audio/mpeg"/>
       <itunes:duration>{int(ep['seconds'])}</itunes:duration>
     </item>""")
-    now = email.utils.formatdate(usegmt=True)
+    # The newest episode's date, so a run with nothing new builds an identical feed.
+    now = max((e["published"] for e in state["episodes"]),
+              key=email.utils.parsedate_to_datetime, default=email.utils.formatdate(usegmt=True))
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
