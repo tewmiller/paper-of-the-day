@@ -923,7 +923,8 @@ def _hold_private(key, meta, mp3, seconds, state, workdir) -> dict:
     shutil.copyfile(mp3, out / f"{slug}.mp3")
     info = {"doi": key if str(key).startswith("10.") else "", "title": meta["title"],
             "authors": meta.get("authors", ""), "journal": meta.get("journal", ""),
-            "year": str(meta.get("year") or "")}
+            "year": str(meta.get("year") or ""),
+            "date": dt.datetime.now(dt.timezone.utc).date().isoformat()}
     (out / f"{slug}.json").write_text(json.dumps(info, ensure_ascii=False))
     state.setdefault("private", []).append({"doi": key, "title": meta["title"], "sent": False})
     print(f"  not openly licensed: kept off the public feed and held for the private feed ({seconds / 60:.0f} min)")

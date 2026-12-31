@@ -17,6 +17,8 @@ for info_file in sorted(held.glob("*.json")) if held.exists() else []:
     cmd = [sys.executable, "add_paper.py", str(mp3)]
     for k in ("title", "authors", "journal", "year", "doi"):
         cmd += [f"--{k}", info.get(k, "")]
+    if info.get("date"):
+        cmd += ["--date", info["date"]]
     r = subprocess.run(cmd, cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if r.returncode != 0:
         print(f"could not add to the private feed: {info['title']}")
