@@ -539,6 +539,27 @@
         "name": "CC BY 4.0",
         "url": "https://creativecommons.org/licenses/by/4.0/"
       }
+    },
+    {
+      "doi": "10.1177/10760296261468473",
+      "title": "Patient Blood Management in Trauma Care: Massive Bleeding and Transfusion From Theory to Practice",
+      "authors": "Steffen Rex, Rolf Rossaint, Pierre-Yves Dewandre et al.",
+      "journal": "Clinical and Applied Thrombosis/Hemostasis",
+      "year": "2026",
+      "kind": "daily",
+      "episode_title": "Patient Blood Management in Trauma Care: Massive Bleeding and Transfusion From Theory to Practice",
+      "guid": "10.1177/10760296261468473#full",
+      "file": "episodes/2027-01-01-10-1177-10760296261468473.mp3",
+      "bytes": 10827730,
+      "seconds": 2703.291333,
+      "published": "Fri, 01 Jan 2027 18:39:43 GMT",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13878160.1/PMC13878160.1.xml",
+      "full_text": true,
+      "note": "",
+      "license": {
+        "name": "CC BY-NC 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      }
     }
   ],
   "needs_pdf": [
